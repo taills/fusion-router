@@ -137,7 +137,7 @@ Fusion Router supports OpenAI Chat / Responses, Anthropic Messages, Gemini Gener
 
 ## Quick Start
 
-In **v3.1.6**, the Codex desktop app shows the current model provider's balance and usage. Codex profiles can route native image generation and editing through a configured Images API provider. [Release notes](https://github.com/taills/fusion-router/releases/tag/v3.1.6) · [Codex setup](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/configuration/agents/codex.md)
+In **v1.0.0**, the Codex desktop app shows the current model provider's balance and usage. Codex profiles can route native image generation and editing through a configured Images API provider. [Release notes](https://github.com/taills/fusion-router/releases/tag/v1.0.0) · [Codex setup](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/configuration/agents/codex.md)
 
 ### Desktop app (recommended)
 
@@ -149,28 +149,28 @@ In **v3.1.6**, the Codex desktop app shows the current model provider's balance 
    <table width="100%">
      <tr>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.exe">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0.exe">
            <img src="/docs/public/platform-icons/windows.png" width="44" height="44" alt="Windows logo" />
            <br />
            <strong>Windows</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.AppImage">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0.AppImage">
            <img src="/docs/public/platform-icons/linux.png" width="44" height="44" alt="Linux logo" />
            <br />
            <strong>Linux</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Apple-Silicon-arm64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0-mac-Apple-Silicon-arm64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Apple Silicon)</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Intel-x64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0-mac-Intel-x64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Intel)</strong>
