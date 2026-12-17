@@ -36,6 +36,17 @@ read Token and cache usage from the captured provider response. The regression
 covers a native Responses SSE stream relayed successfully despite a billing
 parse failure.
 
+`ai-gateway-nonstream-stream-error.patch` applies last. The Codex backend can
+answer HTTP 200 and end the stream with an `error` event and an empty `output`,
+for example when a request is blocked by a content policy. The non-stream
+collector dropped that event, so the aggregated payload was empty: callers saw a
+generic 502 for empty model output, the upstream code and message were lost, and
+one automatic retry re-sent a request that could not succeed. The patch records
+the first `error`, `response.error` or `response.failed` event and uses its code
+and message as the content when the payload would otherwise carry no text.
+Streams without an error event are unchanged. It incorporates
+[ai-gateway PR #45](https://github.com/The-NeXT-AI/ai-gateway/pull/45).
+
 The upstream code is MIT licensed:
 
 Copyright (c) 2026 musistudio
