@@ -9,5 +9,5 @@
 
 ### 上游参考
 
-- 上游项目：<https://github.com/musistudio/claude-code-router>
-- 上游文档：<https://ccrdesk.top/>
+- 上游项目：<https://github.com/taills/fusion-router>
+- 上游文档：<https://github.com/taills/fusion-router/wiki/Docs-Index>

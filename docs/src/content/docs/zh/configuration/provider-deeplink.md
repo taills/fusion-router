@@ -123,7 +123,7 @@ Fusion Router 也提供了一个无框架的按钮脚本，供应商可以嵌入
 ### HTML 写法
 
 ```html
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js" defer></script>
 
 <ccr-provider-button
   name="Example AI"
@@ -138,7 +138,7 @@ Fusion Router 也提供了一个无框架的按钮脚本，供应商可以嵌入
 如果配置较大，可以只传 manifest：
 
 ```html
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js" defer></script>
 
 <ccr-provider-button
   name="Example AI"
@@ -150,7 +150,7 @@ Fusion Router 也提供了一个无框架的按钮脚本，供应商可以嵌入
 
 ```html
 <div id="ccr-buttons"></div>
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js"></script>
 <script>
   CCRProviderButtons.render("#ccr-buttons", {
     name: "Example AI",

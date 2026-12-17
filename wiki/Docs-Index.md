@@ -1,6 +1,6 @@
 # Fusion Router 文档（Fork 修改版首页）
 
-> 本页基于上游 MIT 许可的 Fusion Router 文档首页（<https://ccrdesk.top/>）与仓库内 `docs/src/content/docs/zh/index.md` 修改而成，保留原作者版权与 MIT 许可。Fork 修改点：加入 Fork 说明、虚拟模型组与上游合并说明。
+> 本页基于上游 MIT 许可的 Fusion Router 文档首页（<https://github.com/taills/fusion-router/wiki/Docs-Index>）与仓库内 `docs/src/content/docs/zh/index.md` 修改而成，保留原作者版权与 MIT 许可。Fork 修改点：加入 Fork 说明、虚拟模型组与上游合并说明。
 
 ## Fusion Router 能帮你做什么
 

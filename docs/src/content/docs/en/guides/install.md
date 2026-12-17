@@ -17,7 +17,7 @@ In desktop/CLI deployments, management and the model gateway use different ports
 
 ## Install the desktop app
 
-1. Open the [latest desktop release](https://github.com/musistudio/claude-code-router/releases/latest).
+1. Open the [latest desktop release](https://github.com/taills/fusion-router/releases/latest).
 2. Download `.dmg`/`.zip` for macOS, `.exe` for Windows, or `.AppImage` for Linux.
 3. Install and open **Fusion Router**.
 4. Add a provider/model, create a client key under **API Keys**, then click **Start** under **Server**.

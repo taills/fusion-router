@@ -301,7 +301,7 @@ Proxy route matching rules:
 
 **Installing a local directory is a supported distribution method.** Ship `plugin.json`, the JavaScript entry, and runtime dependencies in a ZIP or repository. Users unpack it, select **Extensions → Install local directory**, review surfaces and permissions, save, and restart the gateway. Keep the directory in place: Fusion Router loads it directly. Install dependencies beforehand or bundle them. Release attachments are optional.
 
-On 2026-09-26 the public URL for the default `musistudio/ccr-extensions` marketplace returned 404. Use local installation while its availability and submission process are being confirmed by the repository maintainer. Fusion Router falls back to its cached catalog, or an empty list when no cache exists.
+On 2026-09-26 the default marketplace manifest is served from this repository at `marketplace/plugins.json`; if unavailable, Fusion Router falls back to its cached catalog, or an empty list when no cache exists. Local extension installation is also available.
 
 See the [canonical authoring JSON Schema](/schemas/plugin-marketplace.schema.json). The runtime also accepts legacy field aliases. For `marketplace/plugins.json`, a provider usage connector entry can be:
 

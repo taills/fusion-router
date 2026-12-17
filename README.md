@@ -7,16 +7,14 @@
 Connect Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, WorkBuddy, and compatible API clients to the providers you choose—then route, fail over, extend, and observe every request from one app.
 
 <p>
-  <a href="https://github.com/musistudio/claude-code-router/releases"><img alt="Download Desktop" src="https://img.shields.io/badge/Download-Desktop_App-2563EB?style=for-the-badge&logo=github&logoColor=white" /></a>
+  <a href="https://github.com/taills/fusion-router/releases"><img alt="Download Desktop" src="https://img.shields.io/badge/Download-Desktop_App-2563EB?style=for-the-badge&logo=github&logoColor=white" /></a>
   <a href="#quick-start"><img alt="Quick Start" src="https://img.shields.io/badge/Get_Started-Quick_Start-16A34A?style=for-the-badge&logo=rocket&logoColor=white" /></a>
   <a href="https://github.com/taills/fusion-router/wiki"><img alt="Read the Docs" src="https://img.shields.io/badge/Explore-Fork_Wiki-0F172A?style=for-the-badge&logo=readthedocs&logoColor=white" /></a>
 </p>
 
 <p>
   <a href="README_zh.md"><img alt="Chinese README" src="https://img.shields.io/badge/%F0%9F%87%A8%F0%9F%87%B3-%E4%B8%AD%E6%96%87%E7%89%88-ff0000?style=flat" /></a>
-  <a href="https://discord.gg/rdftVMaUcS"><img alt="Discord" src="https://img.shields.io/badge/Discord-%235865F2.svg?&logo=discord&logoColor=white" /></a>
-  <a href="https://x.com/musistudio2026"><img alt="X" src="https://img.shields.io/badge/X-@musistudio2026-000000?logo=x&logoColor=white" /></a>
-  <a href="https://github.com/musistudio/claude-code-router/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/musistudio/claude-code-router" /></a>
+  <a href="https://github.com/taills/fusion-router/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/taills/fusion-router" /></a>
 </p>
 
 <br />
@@ -25,11 +23,11 @@ Connect Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCo
 
 </div>
 
-> **Fork notice**: This repository is a fork of [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) under the MIT License; original copyright and MIT license are preserved. This fork adds **Fusion virtual model groups** (ordered fallback models, usable without attaching tools), Node.js route-script fallback examples, and 23 merged upstream fixes/features.
+> **Fork notice**: This repository is a fork of the upstream `musistudio/claude-code-router` project under the MIT License; original copyright and MIT license are preserved (see [License and Attribution](https://github.com/taills/fusion-router/wiki/License-and-Attribution)). This fork adds **Fusion virtual model groups** (ordered fallback models, usable without attaching tools), Node.js route-script fallback examples, and 23 merged upstream fixes/features.
 >
-> - Adapted documentation (based on this project's MIT-licensed docs / ccrdesk.top content): [wiki/Docs-Index.md](wiki/Docs-Index.md)
+> - Adapted documentation (based on this project's MIT-licensed docs): [wiki/Docs-Index.md](wiki/Docs-Index.md)
 > - Fork Wiki sources: [wiki/](wiki/)
-> - Upstream docs: <https://ccrdesk.top/>
+> - Upstream docs: <https://github.com/taills/fusion-router/wiki/Docs-Index>
 
 ## Fork enhancements
 
@@ -139,7 +137,7 @@ Fusion Router supports OpenAI Chat / Responses, Anthropic Messages, Gemini Gener
 
 ## Quick Start
 
-In **v3.1.6**, the Codex desktop app shows the current model provider's balance and usage. Codex profiles can route native image generation and editing through a configured Images API provider. [Release notes](https://github.com/musistudio/claude-code-router/releases/tag/v3.1.6) · [Codex setup](https://ccrdesk.top/en/configuration/agents/codex/)
+In **v3.1.6**, the Codex desktop app shows the current model provider's balance and usage. Codex profiles can route native image generation and editing through a configured Images API provider. [Release notes](https://github.com/taills/fusion-router/releases/tag/v3.1.6) · [Codex setup](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/configuration/agents/codex.md)
 
 ### Desktop app (recommended)
 
@@ -151,28 +149,28 @@ In **v3.1.6**, the Codex desktop app shows the current model provider's balance 
    <table width="100%">
      <tr>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.exe">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.exe">
            <img src="/docs/public/platform-icons/windows.png" width="44" height="44" alt="Windows logo" />
            <br />
            <strong>Windows</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.AppImage">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.AppImage">
            <img src="/docs/public/platform-icons/linux.png" width="44" height="44" alt="Linux logo" />
            <br />
            <strong>Linux</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Apple-Silicon-arm64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Apple-Silicon-arm64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Apple Silicon)</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Intel-x64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Intel-x64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Intel)</strong>
@@ -201,7 +199,7 @@ npm install -g @fusion-router/cli@latest
 ccr ui
 ```
 
-Open `http://127.0.0.1:3458`, then follow the same **Providers → Server → Agent Profiles** flow above. The model gateway remains at `http://127.0.0.1:3456`. See the [CLI reference](https://ccrdesk.top/en/guides/cli/) for service modes, authentication, and profile commands.
+Open `http://127.0.0.1:3458`, then follow the same **Providers → Server → Agent Profiles** flow above. The model gateway remains at `http://127.0.0.1:3456`. See the [CLI reference](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/cli.md) for service modes, authentication, and profile commands.
 
 ### Docker
 
@@ -209,7 +207,7 @@ Open `http://127.0.0.1:3458`, then follow the same **Providers → Server → Ag
 npm run docker:compose:up
 ```
 
-Docker exposes the management UI and gateway routes through `http://127.0.0.1:3458` by default. The npm script prepares the local plugin-capable ai-gateway runtime before building the image when `../../next-ai/gateway` exists. Read the [Docker deployment guide](https://ccrdesk.top/en/guides/docker/) before exposing Fusion Router remotely.
+Docker exposes the management UI and gateway routes through `http://127.0.0.1:3458` by default. The npm script prepares the local plugin-capable ai-gateway runtime before building the image when `../../next-ai/gateway` exists. Read the [Docker deployment guide](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/docker.md) before exposing Fusion Router remotely.
 
 ## Build desktop apps
 
@@ -249,14 +247,14 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 
 ## Go deeper when you are ready
 
-The complete documentation lives at **[ccrdesk.top](https://ccrdesk.top/)**.
+The complete documentation lives in the **[Fusion Router Wiki](https://github.com/taills/fusion-router/wiki/Docs-Index)**.
 
-- [Install and launch Fusion Router](https://ccrdesk.top/en/guides/install/)
-- [Configure providers](https://ccrdesk.top/en/guides/provider/)
-- [Explore routing and configuration](https://ccrdesk.top/en/configuration/)
-- [Use the CLI](https://ccrdesk.top/en/guides/cli/)
-- [Deploy with Docker](https://ccrdesk.top/en/guides/docker/)
-- [Troubleshoot common issues](https://ccrdesk.top/en/troubleshooting/)
+- [Install and launch Fusion Router](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/install.md)
+- [Configure providers](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/provider.md)
+- [Explore routing and configuration](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/configuration.md)
+- [Use the CLI](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/cli.md)
+- [Deploy with Docker](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/docker.md)
+- [Troubleshoot common issues](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/troubleshooting.md)
 
 ## License
 

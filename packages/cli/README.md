@@ -1,6 +1,6 @@
 # Fusion Router CLI
 
-[中文](README_zh.md) · [Documentation](https://ccrdesk.top/en/) · [GitHub](https://github.com/musistudio/claude-code-router)
+[中文](README_zh.md) · [Documentation](https://github.com/taills/fusion-router/wiki/Docs-Index) · [GitHub](https://github.com/taills/fusion-router)
 
 `@fusion-router/cli` is the Node.js distribution of Fusion Router. It provides the `ccr` command, the browser-based management UI, the local model gateway, and profile launch commands without requiring Electron.
 
@@ -177,7 +177,7 @@ ccr start --host 127.0.0.1 --port 3458
 
 ## Docker
 
-The repository also includes a Docker image for gateway and browser-UI deployments. It does not install the npm `ccr` command into the runtime image. See the [Docker deployment guide](https://github.com/musistudio/claude-code-router/blob/main/docker/README.md).
+The repository also includes a Docker image for gateway and browser-UI deployments. It does not install the npm `ccr` command into the runtime image. See the [Docker deployment guide](https://github.com/taills/fusion-router/blob/main/docker/README.md).
 
 ## License
 

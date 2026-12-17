@@ -149,6 +149,6 @@ Tool: {"result": {"stdout": "xx","data": {"pdf_path": "test.pdf","page_count": 6
 Agent: xxx
 ```
 
-From the perspective of context changes, progressive disclosure has been fully realized. This MCP code is open-source (entirely written by Codex, serving only to validate the idea without any review): https://github.com/musistudio/pdf-skill-mcp 
+From the perspective of context changes, progressive disclosure has been fully realized. This MCP code is open-source (entirely written by Codex, serving only to validate the idea without any review):  
 
 If you have any thoughts or ideas, I’d also welcome the opportunity to discuss them with you. email: [m@musiiot.top](mailto://m@musiiot.top )

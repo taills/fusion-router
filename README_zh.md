@@ -14,9 +14,7 @@
 
 <p>
   <a href="README.md"><img alt="English README" src="https://img.shields.io/badge/%F0%9F%87%AC%F0%9F%87%A7-English-000aff?style=flat" /></a>
-  <a href="https://discord.gg/rdftVMaUcS"><img alt="Discord" src="https://img.shields.io/badge/Discord-%235865F2.svg?&logo=discord&logoColor=white" /></a>
-  <a href="https://x.com/musistudio2026"><img alt="X" src="https://img.shields.io/badge/X-@musistudio2026-000000?logo=x&logoColor=white" /></a>
-  <a href="https://github.com/musistudio/claude-code-router/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/musistudio/claude-code-router" /></a>
+  <a href="https://github.com/taills/fusion-router/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/taills/fusion-router" /></a>
 </p>
 
 <br />
@@ -25,11 +23,11 @@
 
 </div>
 
-> **Fork 说明**：本仓库基于 MIT 许可的 [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) 分支，保留原作者版权与 MIT 许可。本分支新增 **Fusion 虚拟模型组**（有序备用模型 + 无需工具即可创建虚拟模型）、Node.js 路由脚本降级示例，并合入 23 个上游修复/功能 PR。
+> **Fork 说明**：本仓库基于 MIT 许可的上游 `musistudio/claude-code-router` 项目分支，保留原作者版权与 MIT 许可（见 [许可与署名](https://github.com/taills/fusion-router/wiki/License-and-Attribution)）。本分支新增 **Fusion 虚拟模型组**（有序备用模型 + 无需工具即可创建虚拟模型）、Node.js 路由脚本降级示例，并合入 23 个上游修复/功能 PR。
 >
-> - 修改版文档（改编自本项目 MIT 许可文档 / ccrdesk.top 内容）：[wiki/Docs-Index.md](wiki/Docs-Index.md)
+> - 修改版文档（改编自本项目 MIT 许可文档）：[wiki/Docs-Index.md](wiki/Docs-Index.md)
 > - Fork Wiki 页面源码：[wiki/](wiki/)
-> - 上游文档：<https://ccrdesk.top/>
+> - 上游文档：<https://github.com/taills/fusion-router/wiki/Docs-Index>
 
 ## 本 Fork 的主要增强
 
@@ -139,7 +137,7 @@ Fusion Router 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Gener
 
 ## 快速开始
 
-**v3.1.6** 支持在 Codex 桌面应用中查看当前模型供应商的余额和用量，也可以为 Codex 配置档案指定原生生图和图片编辑所用的供应商与模型。 [发行说明](https://github.com/musistudio/claude-code-router/releases/tag/v3.1.6) · [Codex 配置指南](https://ccrdesk.top/configuration/agents/codex/)
+**v3.1.6** 支持在 Codex 桌面应用中查看当前模型供应商的余额和用量，也可以为 Codex 配置档案指定原生生图和图片编辑所用的供应商与模型。 [发行说明](https://github.com/taills/fusion-router/releases/tag/v3.1.6) · [Codex 配置指南](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/configuration/agents/codex.md)
 
 ### 桌面端（推荐）
 
@@ -151,28 +149,28 @@ Fusion Router 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Gener
    <table width="100%">
      <tr>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.exe">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.exe">
            <img src="/docs/public/platform-icons/windows.png" width="44" height="44" alt="Windows 图标" />
            <br />
            <strong>Windows</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.AppImage">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6.AppImage">
            <img src="/docs/public/platform-icons/linux.png" width="44" height="44" alt="Linux 图标" />
            <br />
            <strong>Linux</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Apple-Silicon-arm64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Apple-Silicon-arm64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS 图标" />
            <br />
            <strong>macOS (Apple Silicon)</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/musistudio/claude-code-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Intel-x64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v3.1.6/Claude-Code-Router_3.1.6-mac-Intel-x64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS 图标" />
            <br />
            <strong>macOS (Intel)</strong>
@@ -201,7 +199,7 @@ npm install -g @fusion-router/cli@latest
 ccr ui
 ```
 
-打开 `http://127.0.0.1:3458`，然后按照上面的 **供应商 → 服务 → Agent 配置档案** 流程操作。模型网关仍位于 `http://127.0.0.1:3456`。服务模式、鉴权和 Profile 命令见 [CLI 命令参考](https://ccrdesk.top/guides/cli/)。
+打开 `http://127.0.0.1:3458`，然后按照上面的 **供应商 → 服务 → Agent 配置档案** 流程操作。模型网关仍位于 `http://127.0.0.1:3456`。服务模式、鉴权和 Profile 命令见 [CLI 命令参考](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/cli.md)。
 
 ### Docker
 
@@ -209,7 +207,7 @@ ccr ui
 npm run docker:compose:up
 ```
 
-Docker 默认通过 `http://127.0.0.1:3458` 提供管理界面与网关路由。这个 npm 脚本会在存在 `../../next-ai/gateway` 时先准备本地支持插件的 ai-gateway runtime，再构建镜像。远程暴露 Fusion Router 前，请先阅读 [Docker 部署指南](https://ccrdesk.top/guides/docker/)。
+Docker 默认通过 `http://127.0.0.1:3458` 提供管理界面与网关路由。这个 npm 脚本会在存在 `../../next-ai/gateway` 时先准备本地支持插件的 ai-gateway runtime，再构建镜像。远程暴露 Fusion Router 前，请先阅读 [Docker 部署指南](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/docker.md)。
 
 ## 构建桌面应用
 
@@ -249,14 +247,14 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 
 ## 准备好后，继续深入
 
-完整文档位于 **[ccrdesk.top](https://ccrdesk.top/)**。
+完整文档位于 **[Fusion Router Wiki](https://github.com/taills/fusion-router/wiki/Docs-Index)**。
 
-- [安装并启动 Fusion Router](https://ccrdesk.top/guides/install/)
-- [配置供应商](https://ccrdesk.top/guides/provider/)
-- [了解路由与完整配置](https://ccrdesk.top/configuration/)
-- [使用 CLI](https://ccrdesk.top/guides/cli/)
-- [通过 Docker 部署](https://ccrdesk.top/guides/docker/)
-- [排查常见问题](https://ccrdesk.top/troubleshooting/)
+- [安装并启动 Fusion Router](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/install.md)
+- [配置供应商](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/provider.md)
+- [了解路由与完整配置](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/configuration.md)
+- [使用 CLI](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/cli.md)
+- [通过 Docker 部署](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/guides/docker.md)
+- [排查常见问题](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/troubleshooting.md)
 
 ## 许可证
 

@@ -105,7 +105,7 @@ test("Grok local agent auth hook refreshes live login state before authenticatin
   });
 });
 
-// Regression for musistudio/claude-code-router#1628: the imported plugin's
+// Regression for taills/fusion-router#1628: the imported plugin's
 // auth.headers carry a token snapshot from import time, but the hook must
 // resolve the current on-disk token on every call so a rotation picked up by
 // the interactive Claude Code CLI is honored without a gateway restart.

@@ -1,10 +1,10 @@
 # 许可与署名
 
-本仓库是 [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) 的 Fork，遵循 **MIT License**。
+本仓库是基于上游 `musistudio/claude-code-router` 的 MIT 许可 Fork，遵循 **MIT License**。
 
 - 原项目版权归 musistudio 及贡献者所有。
 - 本 Fork 保留原仓库的 `LICENSE` 与全部版权声明。
-- 本 Wiki 与仓库文档中改编自上游文档（<https://ccrdesk.top/> 与 `docs/` 目录）的部分同样遵循 MIT License；修改仅用于说明本 Fork 的差异与增强，不代表上游项目官方立场。
+- 本 Wiki 与仓库文档中改编自上游文档（原项目 `docs/` 目录）的部分同样遵循 MIT License；修改仅用于说明本 Fork 的差异与增强，不代表上游项目官方立场。
 - 合入的上游 PR 保留原提交作者与 PR 引用；Fork 新增代码（Fusion 虚拟模型组、路由脚本示例）同样以 MIT License 发布。
 
 上游 MIT 许可声明（节选）：

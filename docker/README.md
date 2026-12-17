@@ -1,6 +1,6 @@
 # Docker Deployment
 
-[中文说明](#中文说明) · [Project documentation](https://ccrdesk.top/en/) · [GitHub](https://github.com/musistudio/claude-code-router)
+[中文说明](#中文说明) · [Project documentation](https://github.com/taills/fusion-router/wiki/Docs-Index) · [GitHub](https://github.com/taills/fusion-router)
 
 The Docker image runs the Fusion Router core server under PM2 and serves the built management UI through Nginx. Nginx is the only public container entrypoint: the browser UI, management RPC, gateway API, and health route all share one published port.
 

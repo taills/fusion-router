@@ -1,13 +1,13 @@
 # Fusion Router Fork Wiki
 
-欢迎来到 `taills/fusion-router` 的 Wiki。本仓库是 [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) 的 MIT 许可 Fork，原作者版权与 MIT 许可完整保留。
+欢迎来到 `taills/fusion-router` 的 Wiki。本仓库是基于上游 `musistudio/claude-code-router` 的 MIT 许可 Fork，原作者版权与 MIT 许可完整保留（见 [许可与署名](License-and-Attribution)）。
 
 ## 这个 Fork 增加了什么
 
 - **Fusion 虚拟模型组**：在 Fusion 中配置「基础模型 + 有序备用模型」，无需挂载任何工具即可创建纯模型组，模型列表可见，基础模型失败时按顺序回退（`model-chain`）。
 - **Node.js 路由脚本降级**：路由脚本能力参考与示例（脚本在隔离 Worker 中执行，支持 `api.fetch` / `api.fs` / `api.env` / `api.hash` 与 `fallback` 配置）。
 - **上游修复与功能合并**：合入了 23 个上游 PR（虚拟模型上下文窗口、客户端断开检测、响应 model 改写、用量/日志修复、管理端认证、依赖升级等）。
-- **文档修改**：基于本仓库 MIT 许可文档与 ccrdesk.top 内容改编，加入 Fork 说明。
+- **文档修改**：基于本仓库 MIT 许可文档改编，加入 Fork 说明。
 
 ## Wiki 页面
 

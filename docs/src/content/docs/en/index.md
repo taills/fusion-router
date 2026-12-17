@@ -5,7 +5,7 @@ eyebrow: Product Documentation
 lead: "Covers what Fusion Router and this fork add (Fusion virtual model groups, route-script fallback), how the docs are organized, and the recommended reading order."
 ---
 
-> **Fork notice**: This page is adapted from the upstream MIT-licensed Fusion Router documentation (https://ccrdesk.top/); the original copyright and MIT license are preserved. This fork adds Fusion virtual model groups (`baseModel.fallbackModels`, tool-free model groups) and merges upstream stability/feature PRs. The adapted content is mirrored in `wiki/Docs-Index.md`.
+> **Fork notice**: This page is adapted from the upstream MIT-licensed Fusion Router documentation (https://github.com/taills/fusion-router/wiki/Docs-Index); the original copyright and MIT license are preserved. This fork adds Fusion virtual model groups (`baseModel.fallbackModels`, tool-free model groups) and merges upstream stability/feature PRs. The adapted content is mirrored in `wiki/Docs-Index.md`.
 
 ## What Fusion Router can do
 

@@ -1,6 +1,6 @@
 # 上游 PR 合并说明
 
-本 Fork 已合并 23 个来自 `musistudio/claude-code-router` 的上游 PR（保留原作者提交与合并历史），并合并了 Fork 的 Fusion 虚拟模型组功能。
+本 Fork 已合并 23 个来自 上游 `musistudio/claude-code-router` 项目的 PR（保留原作者提交与合并历史），并合并了 Fork 的 Fusion 虚拟模型组功能。
 
 ## 已合并的上游 PR
 

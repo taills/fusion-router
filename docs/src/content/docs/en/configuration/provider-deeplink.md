@@ -123,7 +123,7 @@ Fusion Router also ships a framework-free button script that providers can embed
 ### HTML
 
 ```html
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js" defer></script>
 
 <ccr-provider-button
   name="Example AI"
@@ -138,7 +138,7 @@ Fusion Router also ships a framework-free button script that providers can embed
 For larger configs, pass a manifest:
 
 ```html
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js" defer></script>
 
 <ccr-provider-button
   name="Example AI"
@@ -150,7 +150,7 @@ For larger configs, pass a manifest:
 
 ```html
 <div id="ccr-buttons"></div>
-<script src="https://cdn.ccrdesk.top/ccr-provider-buttons.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-provider-buttons.js"></script>
 <script>
   CCRProviderButtons.render("#ccr-buttons", {
     name: "Example AI",

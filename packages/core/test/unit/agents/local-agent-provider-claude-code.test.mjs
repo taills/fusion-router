@@ -110,7 +110,7 @@ test("Core gateway config replaces imported Claude Code OAuth token with live ma
 // Claude Code >= 2.1 writes the credential item under the current $USER and
 // leaves any pre-2.1 item (account "unknown") in place on the same service
 // name. A lookup without `-a` matches the stale one, which only carries MCP
-// plugin OAuth. See musistudio/claude-code-router#1601.
+// plugin OAuth. See taills/fusion-router#1601.
 test("Claude Code local provider reads the credential item stored under the current account", { skip: process.platform === "win32" }, async () => {
   await withClaudeCodeHome(async () => {
     await withPlatform("darwin", async () => {

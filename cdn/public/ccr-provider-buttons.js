@@ -3,7 +3,7 @@
 
   var VERSION = "0.2.0";
   var STYLE_ID = "ccr-provider-buttons-style";
-  var OFFICIAL_CCR_ICON_URL = "https://cdn.ccrdesk.top/ccr-icon.png";
+  var OFFICIAL_CCR_ICON_URL = "https://cdn.jsdelivr.net/gh/taills/fusion-router@main/cdn/public/ccr-icon.png";
 
   var LINK_PARAMS = [
     "name",

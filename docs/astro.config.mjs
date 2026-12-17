@@ -29,7 +29,7 @@ function uiAssetsAsUrlPlugin() {
   };
 }
 
-const site = process.env.ASTRO_SITE ?? "https://ccrdesk.top";
+const site = process.env.ASTRO_SITE ?? "https://github.com/taills/fusion-router/wiki/Docs-Index";
 const base = process.env.ASTRO_BASE ?? "/";
 
 const agentClawPlatforms = [

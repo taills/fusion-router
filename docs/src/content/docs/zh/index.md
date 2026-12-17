@@ -5,7 +5,7 @@ eyebrow: 产品文档
 lead: 介绍 Fusion Router 与 Fork 增强（Fusion 虚拟模型组、路由脚本降级等）的核心能力、文档的组织方式和推荐的阅读顺序。
 ---
 
-> **Fork 说明**：本页基于上游 MIT 许可的 Fusion Router 文档（https://ccrdesk.top/）修改，保留原作者版权与 MIT 许可。本 Fork 新增 Fusion 虚拟模型组（`baseModel.fallbackModels`、无工具模型组）并合入上游稳定性/功能 PR；同步内容见仓库 `wiki/Docs-Index.md`。
+> **Fork 说明**：本页基于上游 MIT 许可的 Fusion Router 文档（https://github.com/taills/fusion-router/wiki/Docs-Index）修改，保留原作者版权与 MIT 许可。本 Fork 新增 Fusion 虚拟模型组（`baseModel.fallbackModels`、无工具模型组）并合入上游稳定性/功能 PR；同步内容见仓库 `wiki/Docs-Index.md`。
 
 ## Fusion Router 能帮你做什么
 

@@ -39,8 +39,8 @@ jobs:
       - name: Build and upload docs
         uses: withastro/action@v6
         env:
-          ASTRO_SITE: https://ccrdesk.top
-          ASTRO_BASE: /
+          ASTRO_SITE: https://github.com/taills/fusion-router/wiki/Docs-Index
+          ASTRO_BASE: /fusion-router/
         with:
           path: docs
           node-version: 24
