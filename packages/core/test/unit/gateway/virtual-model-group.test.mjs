@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createDefaultAppConfig } from "@ccr/core/config/default-config.ts";
+import { createGatewayPlugin } from "@ccr/core/gateway/core-runtime/router-plugin.ts";
+import {
+  ccrRouteFallbackHeader,
+  ccrRoutedModelHeader,
+  decodeCcrRouteFallbackHeader
+} from "@ccr/core/gateway/core-runtime/router-plugin-contract.ts";
+
+test("Fusion virtual model group resolves ordered configured fallback models", async () => {
+  const config = createDefaultAppConfig();
+  config.Providers = [
+    { models: ["primary", "backup-one", "backup-two", "unused"], name: "Primary", type: "openai_chat_completions" }
+  ];
+  config.virtualModelProfiles = [{
+    id: "opus-group",
+    key: "opus-group",
+    displayName: "opus-group",
+    enabled: true,
+    baseModel: {
+      fallbackModels: ["Primary/backup-one", "Primary/unconfigured", "Primary/backup-two", "Primary/primary"],
+      fixedModel: "Primary/primary",
+      mode: "fixed"
+    },
+    match: { exactAliases: ["opus-group"], prefixes: [], suffixes: [] },
+    materialization: { enabled: true, includeInGatewayModels: true },
+    execution: { clientToolsPolicy: "allow", mode: "tool_loop", streamMode: "optimistic" },
+    tools: []
+  }];
+
+  const plugin = await createGatewayPlugin({ plugin: { config: { appConfig: config } } });
+
+  for (const model of ["Fusion/opus-group", "opus-group"]) {
+    const transformed = await plugin.requestTransforms[0].transform({
+      request: { headers: {}, method: "POST", url: "/v1/chat/completions" },
+      requestBody: { messages: [{ role: "user", content: "hello" }], model },
+      route: { method: "POST", url: "/v1/chat/completions" }
+    });
+
+    assert.ok(transformed);
+    assert.equal(transformed.requestBody.model, "Fusion/opus-group");
+    assert.equal(transformed.headers[ccrRoutedModelHeader], "Fusion/opus-group");
+    assert.deepEqual(decodeCcrRouteFallbackHeader(transformed.headers[ccrRouteFallbackHeader]), {
+      mode: "model-chain",
+      models: ["Primary/backup-one", "Primary/backup-two"],
+      retryCount: 0
+    });
+  }
+});

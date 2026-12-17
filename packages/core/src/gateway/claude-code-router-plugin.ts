@@ -11,6 +11,7 @@ import { compileRouterConfig, type CompiledProfileRoutingConfig, type CompiledRo
 import type { RouteDecision, RouteDiagnostic, RouteModelRef, RouteRequest, RouteSource } from "@ccr/core/routing/contracts";
 import { ModelRegistry, normalizeRouteSelector } from "@ccr/core/routing/model-registry";
 import { RoutePolicyEngine, type RoutePolicy } from "@ccr/core/routing/policy-engine";
+import { resolveVirtualModelGroup } from "@ccr/core/routing/virtual-model-group";
 import type { RouteTraceObserver } from "@ccr/core/observability/route-trace";
 import { applyCompiledRouteRewrite, isBodyModelCompiledRewrite, type CompiledRouteRewrite } from "@ccr/core/routing/rewrite";
 import { buildRouteScriptInput } from "@ccr/core/routing/route-script-context";
@@ -314,14 +315,23 @@ async function resolveConfiguredRouteDecision(
   const auth = routeAuthContext(request, authenticatedProfile);
   const profileRouting = authenticatedProfile ? compiled.profileRoutings.find((entry) => entry.profile.id === authenticatedProfile.id && entry.active) : undefined;
   const defaultFallback = compiled.fallback;
-  const resolvedExplicitModel = compiled.modelRegistry.resolve(explicitModel) ?? compiled.modelRegistry.resolve(
-    explicitModel
-      ? resolveClaudeAppGatewayRouteModel(explicitModel, config, claudeAppGatewayModelRouteOptions)
-      : undefined
+  const virtualModelGroup = resolveVirtualModelGroup(
+    config,
+    explicitModel,
+    (model) => compiled.modelRegistry.isConfigured(model)
   );
+  const resolvedExplicitModel = compiled.modelRegistry.resolve(explicitModel)
+    ?? (virtualModelGroup ? compiled.modelRegistry.resolve(virtualModelGroup.model) : undefined)
+    ?? compiled.modelRegistry.resolve(
+      explicitModel
+        ? resolveClaudeAppGatewayRouteModel(explicitModel, config, claudeAppGatewayModelRouteOptions)
+        : undefined
+    );
   const explicitDecision: ConfiguredRouteDecision | undefined = resolvedExplicitModel
     ? {
-        fallback: defaultFallback,
+        fallback: virtualModelGroup
+          ? { mode: "model-chain", models: virtualModelGroup.fallbackModels, retryCount: 0 }
+          : defaultFallback,
         model: resolvedExplicitModel,
         reason: "default",
         rewrites: [],

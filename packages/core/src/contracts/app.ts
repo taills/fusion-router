@@ -1039,6 +1039,8 @@ export type VirtualModelBaseModelMode = "fixed" | "request" | "strip_prefix" | "
 
 export type VirtualModelBaseModelConfig = {
   fixedModel?: string;
+  /** Ordered fallback models tried after the virtual model's base model fails. */
+  fallbackModels?: string[];
   mode?: VirtualModelBaseModelMode;
 };
 

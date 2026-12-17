@@ -299,6 +299,16 @@ export function VirtualModelDialog({
   const imageModelOptions = useMemo(() => createGrokMediaModelOptions(providers, "image"), [providers]);
   const videoModelOptions = useMemo(() => createGrokMediaModelOptions(providers, "video"), [providers]);
   const selectedTools = selectedFusionToolNames(draft.toolsText);
+  const [baseFallbackModelDraft, setBaseFallbackModelDraft] = useState("");
+  const baseFallbackModelOptions = useMemo(() => {
+    const values = [...modelOptions];
+    for (const model of [baseFallbackModelDraft, ...(draft.baseFallbackModels ?? [])]) {
+      if (model && !values.some((option) => option.value === model)) {
+        values.push({ label: model, value: model });
+      }
+    }
+    return values;
+  }, [baseFallbackModelDraft, draft.baseFallbackModels, modelOptions]);
   const [customMcpDialogOpen, setCustomMcpDialogOpen] = useState(false);
   const [customMcpDialogDraft, setCustomMcpDialogDraft] = useState(draft.customMcpServer);
   const [customMcpDialogError, setCustomMcpDialogError] = useState("");
@@ -337,6 +347,15 @@ export function VirtualModelDialog({
       setCustomMcpDialogDraft(draft.customMcpServer);
     }
   }, [customMcpDialogOpen, draft.customMcpServer]);
+
+  function addBaseFallbackModel() {
+    const model = baseFallbackModelDraft.trim();
+    if (!model) {
+      return;
+    }
+    onChange({ baseFallbackModels: uniqueStrings([...(draft.baseFallbackModels ?? []), model]) });
+    setBaseFallbackModelDraft("");
+  }
 
   function applyFusionTools(nextTools: string[], server?: GatewayMcpServerConfig, selectedCustomTool?: string) {
     const currentCustomServerName = draft.customMcpServer.name.trim();
@@ -486,6 +505,44 @@ export function VirtualModelDialog({
               <div className="flex h-5 items-center justify-center font-mono text-[13px] font-semibold text-muted-foreground">=</div>
               <Field label={t("Base model")}>
                 <RouteTargetControl modelOptions={modelOptions} onChange={(fixedModel) => onChange({ fixedModel })} value={draft.fixedModel} />
+              </Field>
+              <Field label={t("Fallback models")}>
+                <div className="grid gap-2">
+                  <div className="flex gap-2">
+                    <div className="min-w-0 flex-1">
+                      <SelectControl
+                        onChange={setBaseFallbackModelDraft}
+                        options={[{ label: t("Select model"), value: "" }, ...baseFallbackModelOptions]}
+                        value={baseFallbackModelDraft}
+                      />
+                    </div>
+                    <Button disabled={!baseFallbackModelDraft.trim()} onClick={addBaseFallbackModel} type="button">
+                      <Plus className="h-4 w-4" />
+                      {t("Add")}
+                    </Button>
+                  </div>
+                  {(draft.baseFallbackModels ?? []).length === 0 ? (
+                    <div className="text-[12px] text-muted-foreground">{t("No fallback models configured")}</div>
+                  ) : (
+                    <div className="flex min-w-0 flex-wrap gap-2">
+                      {(draft.baseFallbackModels ?? []).map((model, index) => (
+                        <div className="flex max-w-full items-center gap-1 rounded-md border border-border bg-background px-2 py-1" key={`${model}-${index}`}>
+                          <span className="min-w-0 truncate font-mono text-[11px]" title={model}>{model}</span>
+                          <Button
+                            aria-label={`${t("Remove")} ${model}`}
+                            onClick={() => onChange({ baseFallbackModels: (draft.baseFallbackModels ?? []).filter((_, modelIndex) => modelIndex !== index) })}
+                            size="iconSm"
+                            title={t("Remove")}
+                            type="button"
+                            variant="ghost"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </Field>
               <div className="flex h-5 items-center justify-center font-mono text-[13px] font-semibold text-muted-foreground">+</div>
               <Field label={t("Tools")}>

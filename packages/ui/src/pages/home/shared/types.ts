@@ -313,6 +313,7 @@ export type VirtualModelToolDraft = {
 };
 
 export type VirtualModelDraft = {
+  baseFallbackModels: string[];
   baseModelMode: VirtualModelBaseModelMode;
   clientToolsPolicy: VirtualModelClientToolsPolicy;
   description: string;

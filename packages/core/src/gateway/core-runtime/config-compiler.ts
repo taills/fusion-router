@@ -433,12 +433,18 @@ function normalizeCoreGatewayVirtualModelProfile(profile: unknown, config: AppCo
   const rewrittenFixedModel = fixedModel
     ? rewriteModelSelectorForCoreGatewayProfile(fixedModel, config, "anthropic_messages")
     : undefined;
-  if (baseModel && rewrittenFixedModel && rewrittenFixedModel !== fixedModel) {
+  const baseFallbackModels = stringListValue(baseModel?.fallbackModels);
+  const rewrittenBaseFallbackModels = baseModel
+    ? uniqueStrings(baseFallbackModels.map((model) => rewriteModelSelectorForCoreGatewayProfile(model, config, "anthropic_messages") ?? model))
+    : baseFallbackModels;
+  const baseFallbackModelsChanged = !stringArraysEqual(rewrittenBaseFallbackModels, baseFallbackModels);
+  if (baseModel && ((rewrittenFixedModel && rewrittenFixedModel !== fixedModel) || baseFallbackModelsChanged)) {
     nextProfile = {
       ...profile,
       baseModel: {
         ...baseModel,
-        fixedModel: rewrittenFixedModel
+        ...(rewrittenFixedModel && rewrittenFixedModel !== fixedModel ? { fixedModel: rewrittenFixedModel } : {}),
+        ...(baseFallbackModelsChanged ? { fallbackModels: rewrittenBaseFallbackModels } : {})
       }
     };
   }

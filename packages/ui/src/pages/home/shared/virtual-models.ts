@@ -55,6 +55,7 @@ export function createVirtualModelDraft(config: AppConfig): VirtualModelDraft {
   const defaultImageModel = createGrokMediaModelOptions(config.Providers, "image")[0]?.value ?? "";
   const defaultVideoModel = createGrokMediaModelOptions(config.Providers, "video")[0]?.value ?? "";
   return {
+    baseFallbackModels: [],
     baseModelMode: "fixed",
     clientToolsPolicy: "allow",
     customMcpServer: createMcpServerDraft(config.agent?.mcpServers ?? []),
@@ -124,6 +125,11 @@ export function createVirtualModelDraftFromProfile(profile: VirtualModelProfileC
     customMcpServerDraft.envRows = keyValueRowsFromRecord(customToolConfig.env);
   }
   return {
+    baseFallbackModels: uniqueStrings(
+      (profile.baseModel?.fallbackModels ?? [])
+        .map((model) => normalizeProviderModelSelector(stringValue(model)))
+        .filter(Boolean)
+    ),
     baseModelMode: "fixed",
     clientToolsPolicy: "allow",
     customMcpServer: customMcpServerDraft,
@@ -498,9 +504,6 @@ export function validateVirtualModelDraft(draft: VirtualModelDraft): string {
   if (!draft.fixedModel.trim()) {
     return "Base model is required.";
   }
-  if (selectedTools.length === 0) {
-    return "Tool is required.";
-  }
   if (flags.matchMultimodal && !draft.visionModel.trim()) {
     return "Vision model is required.";
   }
@@ -588,8 +591,14 @@ export function virtualModelProfileFromDraft(
 }
 
 export function virtualModelBaseModelFromDraft(draft: VirtualModelDraft): VirtualModelProfileConfig["baseModel"] {
+  const fallbackModels = uniqueStrings(
+    (draft.baseFallbackModels ?? [])
+      .map((model) => normalizeCoreModelSelector(model))
+      .filter(Boolean)
+  );
   return {
     fixedModel: normalizeCoreModelSelector(draft.fixedModel),
+    ...(fallbackModels.length ? { fallbackModels } : {}),
     mode: "fixed"
   };
 }
@@ -745,7 +754,8 @@ export function virtualModelBaseModelSummary(profile: VirtualModelProfileConfig)
     return "request";
   }
   if (base.fixedModel) {
-    return base.fixedModel;
+    const fallbacks = Array.isArray(base.fallbackModels) ? base.fallbackModels.filter(Boolean) : [];
+    return fallbacks.length ? `${base.fixedModel} (+${fallbacks.length})` : base.fixedModel;
   }
   if (base.mode === "strip_prefix") {
     return "strip prefix";
@@ -888,6 +898,11 @@ export function selectedFusionToolNamesFromProfile(toolDrafts: VirtualModelToolD
   );
   if (directTools.length > 0) {
     return directTools;
+  }
+  // Profiles that explicitly configure no tools (for example pure virtual model
+  // groups) must not be turned back into a vision-tool Fusion profile on edit.
+  if (Array.isArray(profile.tools) && profile.tools.length === 0 && !profile.execution?.matchWebSearch && !profile.execution?.matchMultimodal) {
+    return [];
   }
   if (profile.execution?.matchWebSearch && !profile.execution?.matchMultimodal) {
     return [BUILTIN_FUSION_WEB_SEARCH_TOOL_NAME];

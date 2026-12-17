@@ -6,6 +6,7 @@ import {
   isBuiltInFusionToolName,
   selectedFusionToolNamesFromProfile,
   validateVirtualModelDraft,
+  virtualModelBaseModelSummary,
   virtualModelProfileFromDraft,
   virtualModelProfilesUseMediaTools,
   virtualModelToolSummary
@@ -131,6 +132,30 @@ test("image and video generation are generic Fusion tools with independent model
   assert.equal(virtualModelProfilesUseMediaTools([profile]), true);
   assert.equal(virtualModelToolSummary(profile), "Image generation (Media Provider/grok-imagine-image-quality), Video generation (Media Provider/grok-imagine-video)");
   assert.deepEqual(selectedFusionToolNamesFromProfile(editDraft.tools, profile), [BUILTIN_FUSION_IMAGE_GENERATION_TOOL_NAME, BUILTIN_FUSION_VIDEO_GENERATION_TOOL_NAME]);
+});
+
+test("Fusion virtual model groups save ordered base fallback models without requiring tools", () => {
+  const config = appConfigFixture();
+  const draft = createVirtualModelDraft(config);
+  draft.exactAliasesText = "opus-group";
+  draft.fixedModel = "provider/primary";
+  draft.baseFallbackModels = ["provider/backup-one", "provider/backup-two", "provider/backup-one"];
+  draft.toolsText = "";
+
+  assert.equal(validateVirtualModelDraft(draft), "");
+
+  const profile = virtualModelProfileFromDraft(draft, [], undefined);
+  assert.equal(profile.tools.length, 0);
+  assert.deepEqual(profile.baseModel, {
+    fallbackModels: ["provider/backup-one", "provider/backup-two"],
+    fixedModel: "provider/primary",
+    mode: "fixed"
+  });
+  assert.equal(virtualModelBaseModelSummary(profile), "provider/primary (+2)");
+
+  const editDraft = createVirtualModelDraftFromProfile(profile, config);
+  assert.deepEqual(editDraft.baseFallbackModels, ["provider/backup-one", "provider/backup-two"]);
+  assert.equal(editDraft.toolsText, "");
 });
 
 test("an imported Grok Agent supplies default API media models", () => {

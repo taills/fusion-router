@@ -1258,6 +1258,7 @@ export const appCopy: Record<ResolvedLanguage, AppCopy> = {
       "Fallback": "兜底",
       "Fallback chain": "回退链",
       "Fallback model": "回退模型",
+      "Fallback models": "备用模型",
       "Fallback target": "失败降级目标",
       "Fallback targets": "失败降级目标",
       "Failure handling": "故障处理",
