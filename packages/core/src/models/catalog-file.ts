@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, open, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, open, rename, rm, utimes, writeFile } from "node:fs/promises";
 import { createHash, randomUUID } from "node:crypto";
 import { dirname, resolve as pathResolve } from "node:path";
 import { resolveRuntimeDataDir } from "@ccr/core/runtime/app-paths";
@@ -22,6 +22,10 @@ export function modelCatalogRevision(): number {
 
 export function modelCatalogCachePath(): string {
   return pathResolve(resolveRuntimeDataDir(), "cache", "models.json");
+}
+
+export function resetModelCatalogRefreshThrottleForTest(): void {
+  lastAttempt = 0;
 }
 
 function hasLocalOverride(): boolean {
@@ -87,7 +91,14 @@ async function downloadModelCatalog(url: string, sourceHash: string, file: strin
     } finally {
       await rm(temporaryFile, { force: true });
     }
+    const now = new Date(Date.now());
+    await utimes(file, now, now).catch(() => undefined);
   } catch (error) {
+    resetModelCatalogRefreshThrottleForTest();
+    if (existsSync(file)) {
+      const now = new Date(Date.now());
+      await utimes(file, now, now).catch(() => undefined);
+    }
     console.warn(`[models] CDN refresh failed; using available local catalog: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
