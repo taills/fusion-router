@@ -1,6 +1,6 @@
-# CCR CDN
+# Fusion Router CDN
 
-This directory contains the static assets for the embeddable CCR provider import button.
+This directory contains the static assets for the embeddable Fusion Router provider import button.
 
 Default Cloudflare Pages project:
 

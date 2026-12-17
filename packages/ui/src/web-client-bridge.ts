@@ -45,14 +45,14 @@ async function rpc(method: string, args: unknown[] = [], token = webAuthToken): 
       throw new WebAuthError(
         payload && !payload.ok
           ? payload.error.message
-          : "CCR web authentication token is missing or invalid."
+          : "Fusion Router web authentication token is missing or invalid."
       );
     }
     const message = payload && !payload.ok
       ? payload.error.message
       : response.status === 404
-        ? "CCR management service is unavailable. Make sure the CCR app or ccr ui command is running, then retry."
-        : `CCR web API failed with HTTP ${response.status}`;
+        ? "Fusion Router management service is unavailable. Make sure the Fusion Router app or ccr ui command is running, then retry."
+        : `Fusion Router web API failed with HTTP ${response.status}`;
     throw Object.assign(new Error(message), { status: response.status });
   }
   return payload.value;

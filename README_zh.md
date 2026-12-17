@@ -1,6 +1,6 @@
 <div align="center">
 
-# Claude Code Router
+# Fusion Router
 
 ### 在一个地方，管理你所有的 Agent 与 Provider
 
@@ -9,7 +9,7 @@
 <p>
   <a href="#桌面端推荐"><img alt="下载桌面端" src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%B8%8B%E8%BD%BD-%E6%A1%8C%E9%9D%A2%E5%AE%A2%E6%88%B7%E7%AB%AF-2563EB?style=for-the-badge&logo=github&logoColor=white" /></a>
   <a href="#快速开始"><img alt="快速开始" src="https://img.shields.io/badge/%E7%AB%8B%E5%8D%B3%E4%BD%BF%E7%94%A8-%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-16A34A?style=for-the-badge&logo=rocket&logoColor=white" /></a>
-  <a href="https://ccrdesk.top/"><img alt="查看文档" src="https://img.shields.io/badge/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3-%E5%AE%8C%E6%95%B4%E6%96%87%E6%A1%A3-0F172A?style=for-the-badge&logo=readthedocs&logoColor=white" /></a>
+  <a href="https://github.com/taills/fusion-router/wiki"><img alt="查看文档" src="https://img.shields.io/badge/%E6%B7%B1%E5%85%A5%E4%BA%86%E8%A7%A3-Fork%20Wiki-0F172A?style=for-the-badge&logo=readthedocs&logoColor=white" /></a>
 </p>
 
 <p>
@@ -21,15 +21,27 @@
 
 <br />
 
-<img src="blog/images/claude-code-router.png" width="820" alt="Claude Code Router 桌面端控制台" />
+<img src="blog/images/claude-code-router.png" width="820" alt="Fusion Router 桌面端控制台" />
 
 </div>
 
-## 为什么使用 Claude Code Router？
+> **Fork 说明**：本仓库基于 MIT 许可的 [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) 分支，保留原作者版权与 MIT 许可。本分支新增 **Fusion 虚拟模型组**（有序备用模型 + 无需工具即可创建虚拟模型）、Node.js 路由脚本降级示例，并合入 23 个上游修复/功能 PR。
+>
+> - 修改版文档（改编自本项目 MIT 许可文档 / ccrdesk.top 内容）：[wiki/Docs-Index.md](wiki/Docs-Index.md)
+> - Fork Wiki 页面源码：[wiki/](wiki/)
+> - 上游文档：<https://ccrdesk.top/>
 
-Claude Code Router（CCR）是面向编程 Agent 的本地模型网关与控制平面。它为 Claude Code、Claude Design、Codex、Grok CLI、Kimi CLI、Kilo Code、OpenCode、Pi、ZCode、WorkBuddy 和兼容 API 客户端提供**一个稳定的本地入口**，让你在一个地方管理入口背后的供应商、模型、账号、路由规则与工具。
+## 本 Fork 的主要增强
 
-你可以使用 CCR：
+- **Fusion 虚拟模型组**：`baseModel` 新增 `fallbackModels`，Fusion 弹窗可直接配置有序备用模型；虚拟模型可只做模型组而不挂载任何工具，模型列表可见，主模型失败时按顺序回退。
+- **路由稳定性与安全**：合入虚拟模型 `/v1/models` 上下文窗口、客户端取消检测、响应 model 改写、凭证/用量/日志修复、管理端认证、依赖升级等上游 PR。
+- **文档与脚本**：提供 [wiki/Route-Script-Fallback.md](wiki/Route-Script-Fallback.md)、[wiki/Fusion-Virtual-Model-Groups.md](wiki/Fusion-Virtual-Model-Groups.md) 和 [UPSTREAM_PR_REVIEW.md](UPSTREAM_PR_REVIEW.md)。
+
+## 为什么使用 Fusion Router？
+
+Fusion Router是面向编程 Agent 的本地模型网关与控制平面。它为 Claude Code、Claude Design、Codex、Grok CLI、Kimi CLI、Kilo Code、OpenCode、Pi、ZCode、WorkBuddy 和兼容 API 客户端提供**一个稳定的本地入口**，让你在一个地方管理入口背后的供应商、模型、账号、路由规则与工具。
+
+你可以使用 Fusion Router：
 
 - **统一管理所有 Agent 与 Provider**，不再为每个客户端维护一套独立模型配置。
 - **切换供应商或模型而不改变工作流**，无需反复修改 Agent 配置文件。
@@ -37,7 +49,7 @@ Claude Code Router（CCR）是面向编程 Agent 的本地模型网关与控制�
 - **通过 Fusion 视觉、联网搜索、MCP 工具和 ToolHub 扩展现有模型**。
 - **通过请求日志、最终路由、耗时、Token、成本估算和账号状态了解真实运行情况**。
 
-CCR 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Generate Content / Interactions、OpenRouter、DeepSeek、SiliconFlow、Moonshot、Kimi Code、Mistral、Z.AI、百炼以及自定义兼容供应商。
+Fusion Router 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Generate Content / Interactions、OpenRouter、DeepSeek、SiliconFlow、Moonshot、Kimi Code、Mistral、Z.AI、百炼以及自定义兼容供应商。
 
 <details open>
 <summary><strong>支持的 Agent</strong></summary>
@@ -132,7 +144,7 @@ CCR 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Generate Conten
 ### 桌面端（推荐）
 
 1. <details open>
-   <summary><strong>下载 Claude Code Router，选择 macOS、Windows 或 Linux 版本并启动应用。</strong></summary>
+   <summary><strong>下载 Fusion Router，选择 macOS、Windows 或 Linux 版本并启动应用。</strong></summary>
 
    <div align="center">
 
@@ -178,14 +190,14 @@ CCR 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Generate Conten
 4. 打开 **Agent配置**，选择 Claude Code、Claude Design、Codex、Grok CLI、Kimi CLI、Kilo Code、OpenCode、Pi、ZCode 或 WorkBuddy，指定模型并应用配置档案。
 5. 开始使用 Agent。在 **日志** 中确认最终供应商、模型、状态、Token、耗时与错误。
 
-现在 Agent 已经连接到 CCR。如需增加条件规则、自动重试、请求改写或 Fallback 模型，请打开 **路由**。
+现在 Agent 已经连接到 Fusion Router。如需增加条件规则、自动重试、请求改写或 Fallback 模型，请打开 **路由**。
 
 ### CLI
 
 npm CLI 要求 Node.js 22 或更高版本。无需 Electron，也能启动相同的模型网关与浏览器管理界面：
 
 ```sh
-npm install -g @musistudio/claude-code-router@latest
+npm install -g @fusion-router/cli@latest
 ccr ui
 ```
 
@@ -197,7 +209,7 @@ ccr ui
 npm run docker:compose:up
 ```
 
-Docker 默认通过 `http://127.0.0.1:3458` 提供管理界面与网关路由。这个 npm 脚本会在存在 `../../next-ai/gateway` 时先准备本地支持插件的 ai-gateway runtime，再构建镜像。远程暴露 CCR 前，请先阅读 [Docker 部署指南](https://ccrdesk.top/guides/docker/)。
+Docker 默认通过 `http://127.0.0.1:3458` 提供管理界面与网关路由。这个 npm 脚本会在存在 `../../next-ai/gateway` 时先准备本地支持插件的 ai-gateway runtime，再构建镜像。远程暴露 Fusion Router 前，请先阅读 [Docker 部署指南](https://ccrdesk.top/guides/docker/)。
 
 ## 构建桌面应用
 
@@ -216,7 +228,7 @@ Windows App 打包必须在 Windows x64 上运行，因为 `better-sqlite3` 包�
 Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · OpenCode · Pi · ZCode · WorkBuddy · 兼容 API 客户端
                               │
                               ▼
-                 Claude Code Router :3456
+                 Fusion Router :3456
               配置档案 · 路由 · 凭据 · 工具 · 日志
                               │
                               ▼
@@ -231,7 +243,7 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 | **供应商** | 内置预设和自定义端点；协议探测；模型发现；连通性检测；按支持情况导入本机登录态；单 Key 与凭据池 |
 | **模型与路由** | 可搜索模型目录；用于任务选择的模型描述；Header / Body 条件；模型前缀；请求改写；重试；有序 Fallback |
 | **工具与扩展** | Fusion 模型；ToolHub；内置浏览器自动化；Chrome 登录态导入；wrapper / core gateway plugin；本地路由与虚拟模型 |
-| **访问与额度** | 独立的 CCR 客户端 Key，可设置有效期以及本地请求、Token 和图片限额 |
+| **访问与额度** | 独立的 Fusion Router 客户端 Key，可设置有效期以及本地请求、Token 和图片限额 |
 | **日志与观测** | 请求 / 响应详情；最终供应商、模型与凭据；状态；耗时；Token；成本估算；工具调用；Agent 执行链路 |
 | **AgentClaw** | 通过微信 iLink、企业微信、Slack、Discord、Telegram、LINE、飞书和钉钉接力 Agent |
 
@@ -239,7 +251,7 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 
 完整文档位于 **[ccrdesk.top](https://ccrdesk.top/)**。
 
-- [安装并启动 CCR](https://ccrdesk.top/guides/install/)
+- [安装并启动 Fusion Router](https://ccrdesk.top/guides/install/)
 - [配置供应商](https://ccrdesk.top/guides/provider/)
 - [了解路由与完整配置](https://ccrdesk.top/configuration/)
 - [使用 CLI](https://ccrdesk.top/guides/cli/)

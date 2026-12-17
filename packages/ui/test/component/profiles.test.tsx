@@ -127,7 +127,7 @@ test("AddProfileForm shows enhanced route as a sibling of profile routing", () =
   assert.match(html, /rounded-b-none/);
   assert.match(html, /rounded-b-md border border-t-0/);
   assert.doesNotMatch(html, /Profile routes/);
-  assert.match(html, /CCR built-in Claude Code routing optimizes requests to third-party models for this profile\./);
+  assert.match(html, /Fusion Router built-in Claude Code routing optimizes requests to third-party models for this profile\./);
 });
 
 test("AddProfileForm shows private profile routes when profile routing is enabled", () => {
@@ -149,7 +149,7 @@ test("AddProfileForm shows private profile routes when profile routing is enable
   assert.match(html, /Enhanced route/);
   assert.match(html, /Profile routes/);
   assert.ok(html.indexOf("Enhanced route") < html.indexOf("Profile routing"));
-  assert.match(html, /CCR built-in Claude Code routing optimizes requests to third-party models for this profile\./);
+  assert.match(html, /Fusion Router built-in Claude Code routing optimizes requests to third-party models for this profile\./);
   assert.match(html, /data-ui-tooltip-trigger/);
 });
 
@@ -170,12 +170,12 @@ test("AddProfileForm uses Codex-specific enhanced route info for Codex profiles"
   );
 
   assert.match(html, /Enhanced route/);
-  assert.match(html, /CCR built-in Codex routing optimizes requests to third-party models for this profile\./);
+  assert.match(html, /Fusion Router built-in Codex routing optimizes requests to third-party models for this profile\./);
   assert.doesNotMatch(html, /Provider ID/);
   assert.doesNotMatch(html, /Provider name/);
   assert.equal(isProfileDraftSubmittable(draft), true);
   assert.equal(profileConfigFromDraft(draft, []).providerId, "claude-code-router");
-  assert.equal(profileConfigFromDraft(draft, []).providerName, "Claude Code Router");
+  assert.equal(profileConfigFromDraft(draft, []).providerName, "Fusion Router");
   assert.match(html, /aria-label="Native image generation"/);
   assert.doesNotMatch(html, /aria-label="Image generation model"/);
   const selected = { ...draft, codexNativeImageGeneration: true, codexNativeImageModel: "Picture API/custom-image" };
@@ -403,7 +403,7 @@ test("AddProfileForm shows Kimi allowed models as selected by default", () => {
   assert.equal(profileConfigFromDraft(draft, []).availableModels, undefined);
 });
 
-test("AddProfileForm treats Pi as a CCR-only CLI profile", () => {
+test("AddProfileForm treats Pi as a Fusion Router-only CLI profile", () => {
   const config = appConfigFixture();
   const draft = createProfileDraft("pi");
   const html = renderToStaticMarkup(
@@ -425,7 +425,7 @@ test("AddProfileForm treats Pi as a CCR-only CLI profile", () => {
   assert.doesNotMatch(html, /Allowed model list/);
 });
 
-test("AddProfileForm treats Claude Design as a CCR-only App profile", () => {
+test("AddProfileForm treats Claude Design as a Fusion Router-only App profile", () => {
   const config = appConfigFixture();
   const draft = createProfileDraft("claude-design");
   const html = renderToStaticMarkup(
@@ -590,7 +590,7 @@ test("profileSummaryItems omits disabled profile properties from cards", () => {
   }, config, (value) => value);
 
   assert.match(enabledItems.map((item) => item.label).join(" "), /Show all sessions/);
-  assert.match(enabledItems.map((item) => item.label).join(" "), /CCR managed compact/);
+  assert.match(enabledItems.map((item) => item.label).join(" "), /Fusion Router managed compact/);
   assert.doesNotMatch(enabledItems.map((item) => item.label).join(" "), /Provider ID/);
 });
 
@@ -640,7 +640,7 @@ test("detected WORKBUDDY_APP_PATH is used as the Workbuddy profile default", () 
   assert.equal(profileDraftWithDetectedAppPath({ ...draft, appPath: "/custom/workbuddy" }, undefined, undefined, detectedPath).appPath, "/custom/workbuddy");
 });
 
-test("Grok CLI profile defaults to a CCR-scoped CLI entry", () => {
+test("Grok CLI profile defaults to a Fusion Router-scoped CLI entry", () => {
   const draft = createProfileDraft("grok");
 
   assert.equal(draft.name, "Grok CLI");

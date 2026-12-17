@@ -68,7 +68,7 @@ try {
   const page = await fetch(`${baseUrl}${redirectLocation}`, { redirect: "manual" });
   assert.equal(page.status, 200);
   const pageHtml = await page.text();
-  assert.match(pageHtml, /Claude Code Router/);
+  assert.match(pageHtml, /Fusion Router/);
   assert.match(pageHtml, /web-client-bridge\.js/);
 
   const suppliedToken = `/pages/home/index.html?ccr_web_token=${encodeURIComponent(token)}`;

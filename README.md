@@ -1,6 +1,6 @@
 <div align="center">
 
-# Claude Code Router
+# Fusion Router
 
 ### Manage every agent and provider from one place.
 
@@ -9,7 +9,7 @@ Connect Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCo
 <p>
   <a href="https://github.com/musistudio/claude-code-router/releases"><img alt="Download Desktop" src="https://img.shields.io/badge/Download-Desktop_App-2563EB?style=for-the-badge&logo=github&logoColor=white" /></a>
   <a href="#quick-start"><img alt="Quick Start" src="https://img.shields.io/badge/Get_Started-Quick_Start-16A34A?style=for-the-badge&logo=rocket&logoColor=white" /></a>
-  <a href="https://ccrdesk.top/"><img alt="Read the Docs" src="https://img.shields.io/badge/Explore-Documentation-0F172A?style=for-the-badge&logo=readthedocs&logoColor=white" /></a>
+  <a href="https://github.com/taills/fusion-router/wiki"><img alt="Read the Docs" src="https://img.shields.io/badge/Explore-Fork_Wiki-0F172A?style=for-the-badge&logo=readthedocs&logoColor=white" /></a>
 </p>
 
 <p>
@@ -21,15 +21,27 @@ Connect Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCo
 
 <br />
 
-<img src="blog/images/claude-code-router.png" width="820" alt="Claude Code Router Desktop dashboard" />
+<img src="blog/images/claude-code-router.png" width="820" alt="Fusion Router Desktop dashboard" />
 
 </div>
 
-## Why use Claude Code Router?
+> **Fork notice**: This repository is a fork of [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router) under the MIT License; original copyright and MIT license are preserved. This fork adds **Fusion virtual model groups** (ordered fallback models, usable without attaching tools), Node.js route-script fallback examples, and 23 merged upstream fixes/features.
+>
+> - Adapted documentation (based on this project's MIT-licensed docs / ccrdesk.top content): [wiki/Docs-Index.md](wiki/Docs-Index.md)
+> - Fork Wiki sources: [wiki/](wiki/)
+> - Upstream docs: <https://ccrdesk.top/>
 
-Claude Code Router (CCR) is a local model gateway and control plane for coding agents. It gives Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, WorkBuddy, and compatible API clients **one stable local endpoint**, while you manage the providers, models, accounts, routing rules, and tools behind it from one place.
+## Fork enhancements
 
-Use CCR to:
+- **Fusion virtual model groups**: `baseModel` gains `fallbackModels`; the Fusion dialog edits an ordered fallback list; a virtual model can be a pure model group with no tools, appears in model discovery, and falls back in order when the base model fails.
+- **Gateway stability and fixes**: merged upstream PRs for virtual-model `/v1/models` context windows, client disconnect detection, response-model rewriting, usage/logging, management auth, dependency upgrades, and more.
+- **Documentation and scripts**: see [wiki/Route-Script-Fallback.md](wiki/Route-Script-Fallback.md), [wiki/Fusion-Virtual-Model-Groups.md](wiki/Fusion-Virtual-Model-Groups.md), and [UPSTREAM_PR_REVIEW.md](UPSTREAM_PR_REVIEW.md).
+
+## Why use Fusion Router?
+
+Fusion Router is a local model gateway and control plane for coding agents. It gives Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, WorkBuddy, and compatible API clients **one stable local endpoint**, while you manage the providers, models, accounts, routing rules, and tools behind it from one place.
+
+Use Fusion Router to:
 
 - **Manage all agents and providers together** instead of maintaining a separate model configuration for every client.
 - **Switch providers or models without changing your workflow** or repeatedly editing agent configuration files.
@@ -37,7 +49,7 @@ Use CCR to:
 - **Add capabilities to existing models** with Fusion vision, web search, MCP tools, and ToolHub.
 - **See what actually happened** through request logs, resolved routes, latency, token usage, cost estimates, and account status.
 
-CCR supports OpenAI Chat / Responses, Anthropic Messages, Gemini Generate Content / Interactions, OpenRouter, DeepSeek, SiliconFlow, Moonshot, Kimi Code, Mistral, Z.AI, Bailian, and custom compatible providers.
+Fusion Router supports OpenAI Chat / Responses, Anthropic Messages, Gemini Generate Content / Interactions, OpenRouter, DeepSeek, SiliconFlow, Moonshot, Kimi Code, Mistral, Z.AI, Bailian, and custom compatible providers.
 
 <details open>
 <summary><strong>Supported Agents</strong></summary>
@@ -132,7 +144,7 @@ In **v3.1.6**, the Codex desktop app shows the current model provider's balance 
 ### Desktop app (recommended)
 
 1. <details open>
-   <summary><strong>Download Claude Code Router for macOS, Windows, or Linux, then launch the app.</strong></summary>
+   <summary><strong>Download Fusion Router for macOS, Windows, or Linux, then launch the app.</strong></summary>
 
    <div align="center">
 
@@ -178,14 +190,14 @@ In **v3.1.6**, the Codex desktop app shows the current model provider's balance 
 4. Open **Agent Config**, choose Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, or WorkBuddy, select a model, and apply the profile.
 5. Start using your agent. Open **Logs** to confirm the resolved provider, model, status, tokens, latency, and errors.
 
-Your agent is now connected to CCR. To add conditions, retries, request rewrites, or fallback models, open **Routing**.
+Your agent is now connected to Fusion Router. To add conditions, retries, request rewrites, or fallback models, open **Routing**.
 
 ### CLI
 
 The npm CLI requires Node.js 22 or newer. It starts the same gateway and a browser-based management UI without Electron:
 
 ```sh
-npm install -g @musistudio/claude-code-router@latest
+npm install -g @fusion-router/cli@latest
 ccr ui
 ```
 
@@ -197,7 +209,7 @@ Open `http://127.0.0.1:3458`, then follow the same **Providers → Server → Ag
 npm run docker:compose:up
 ```
 
-Docker exposes the management UI and gateway routes through `http://127.0.0.1:3458` by default. The npm script prepares the local plugin-capable ai-gateway runtime before building the image when `../../next-ai/gateway` exists. Read the [Docker deployment guide](https://ccrdesk.top/en/guides/docker/) before exposing CCR remotely.
+Docker exposes the management UI and gateway routes through `http://127.0.0.1:3458` by default. The npm script prepares the local plugin-capable ai-gateway runtime before building the image when `../../next-ai/gateway` exists. Read the [Docker deployment guide](https://ccrdesk.top/en/guides/docker/) before exposing Fusion Router remotely.
 
 ## Build desktop apps
 
@@ -216,7 +228,7 @@ Windows app packaging must run on Windows x64 because `better-sqlite3` ships a n
 Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · OpenCode · Pi · ZCode · WorkBuddy · Compatible API clients
                               │
                               ▼
-                 Claude Code Router :3456
+                 Fusion Router :3456
           Profiles · Routing · Credentials · Tools · Logs
                               │
                               ▼
@@ -231,7 +243,7 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 | **Providers** | Presets and custom endpoints; protocol probing; model discovery; connectivity checks; local login import where supported; single keys and credential pools |
 | **Models & routing** | Searchable catalog; model descriptions for task selection; conditions on headers and bodies; prefixes; rewrites; retries; ordered fallbacks |
 | **Tools & extensions** | Fusion models; ToolHub; built-in browser automation; Chrome login-state import; wrapper and core gateway plugins; local routes and virtual models |
-| **Access & quotas** | Separate CCR client keys with expiration and local request, token, and image limits |
+| **Access & quotas** | Separate Fusion Router client keys with expiration and local request, token, and image limits |
 | **Observability** | Request and response details; resolved provider, model, and credential; status; latency; tokens; estimated cost; tool calls; agent traces |
 | **AgentClaw** | Agent relay through Weixin iLink, WeCom, Slack, Discord, Telegram, LINE, Feishu, and DingTalk |
 
@@ -239,7 +251,7 @@ Claude Code · Claude Design · Codex · Grok CLI · Kimi CLI · Kilo Code · Op
 
 The complete documentation lives at **[ccrdesk.top](https://ccrdesk.top/)**.
 
-- [Install and launch CCR](https://ccrdesk.top/en/guides/install/)
+- [Install and launch Fusion Router](https://ccrdesk.top/en/guides/install/)
 - [Configure providers](https://ccrdesk.top/en/guides/provider/)
 - [Explore routing and configuration](https://ccrdesk.top/en/configuration/)
 - [Use the CLI](https://ccrdesk.top/en/guides/cli/)

@@ -1,17 +1,17 @@
 {
-  "name": "claude-code-router-monorepo",
+  "name": "fusion-router-monorepo",
   "version": "3.1.6",
   "private": true,
   "license": "MIT",
-  "description": "Local Claude Code Router gateway with CLI and web management UI.",
+  "description": "Local Fusion Router gateway with CLI and web management UI.",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/musistudio/claude-code-router.git"
+    "url": "git+https://github.com/taills/fusion-router.git"
   },
   "bugs": {
-    "url": "https://github.com/musistudio/claude-code-router/issues"
+    "url": "https://github.com/taills/fusion-router/issues"
   },
-  "homepage": "https://github.com/musistudio/claude-code-router#readme",
+  "homepage": "https://github.com/taills/fusion-router#readme",
   "keywords": [
     "claude-code",
     "codex",
@@ -56,13 +56,13 @@
     "docker:build": "node build/docker-image.mjs",
     "docker:compose:build": "node build/docker-compose.mjs build",
     "docker:compose:up": "node build/docker-compose.mjs up -d --build",
-    "docker:run": "docker run --rm -p 127.0.0.1:3458:8080 -v ccr-data:/data claude-code-router:local",
+    "docker:run": "docker run --rm -p 127.0.0.1:3458:8080 -v ccr-data:/data fusion-router:local",
     "test": "npm run test:packages && npm run test:architecture",
     "test:packages": "npm run test --workspaces --if-present",
-    "test:core": "npm test -w @claude-code-router/core",
-    "test:ui": "npm test -w @claude-code-router/ui",
-    "test:electron": "npm test -w @claude-code-router/electron",
-    "test:cli": "npm test -w @musistudio/claude-code-router",
+    "test:core": "npm test -w @fusion-router/core",
+    "test:ui": "npm test -w @fusion-router/ui",
+    "test:electron": "npm test -w @fusion-router/electron",
+    "test:cli": "npm test -w @fusion-router/cli",
     "test:architecture": "node build/test.mjs architecture && node build/run-tests.mjs architecture",
     "test:system": "node tests/system/docker-smoke.mjs",
     "test:docker": "npm run test:system",
@@ -90,6 +90,7 @@
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@musistudio/lucide-morph-react": "^1.0.0",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/cli": "^4.3.0",
     "@types/better-sqlite3": "^7.6.13",

@@ -1,16 +1,16 @@
 {
-  "name": "@musistudio/claude-code-router",
+  "name": "@fusion-router/cli",
   "version": "3.1.6",
   "license": "MIT",
-  "description": "Local Claude Code Router gateway with CLI and web management UI.",
+  "description": "Local Fusion Router gateway with CLI and web management UI.",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/musistudio/claude-code-router.git"
+    "url": "git+https://github.com/taills/fusion-router.git"
   },
   "bugs": {
-    "url": "https://github.com/musistudio/claude-code-router/issues"
+    "url": "https://github.com/taills/fusion-router/issues"
   },
-  "homepage": "https://github.com/musistudio/claude-code-router#readme",
+  "homepage": "https://github.com/taills/fusion-router#readme",
   "keywords": [
     "claude-code",
     "codex",
@@ -20,7 +20,8 @@
   ],
   "main": "dist/main/cli.js",
   "bin": {
-    "ccr": "dist/main/cli.js"
+    "ccr": "dist/main/cli.js",
+    "fusion-router": "dist/main/cli.js"
   },
   "files": [
     "dist",

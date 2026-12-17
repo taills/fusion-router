@@ -68,7 +68,7 @@ export function WebManagementAuth({ children }: { children: ReactNode }) {
             </DialogHeader>
             <form className="flex min-h-0 flex-col" onSubmit={(event) => void submit(event)}>
               <DialogBody className="space-y-4">
-                <p className="text-sm text-muted-foreground">{t("Enter your management token to access Claude Code Router.")}</p>
+                <p className="text-sm text-muted-foreground">{t("Enter your management token to access Fusion Router.")}</p>
                 <label className="block space-y-2">
                   <span className="text-sm">{t("Management token")}</span>
                   <Input

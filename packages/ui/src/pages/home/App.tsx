@@ -3262,12 +3262,12 @@ function App() {
           {authRequired ? (
             <ConfigUnavailableLayout
               detail={t("The management token in this tab is missing or no longer valid. Reopen the URL printed by ccr ui to reconnect.")}
-              title={t("Reconnect to CCR")}
+              title={t("Reconnect to Fusion Router")}
             />
           ) : configLoadError ? (
             <ConfigUnavailableLayout
               detail={configLoadError}
-              title={t("CCR could not read your saved configuration.")}
+              title={t("Fusion Router could not read your saved configuration.")}
             />
           ) : activeView === "onboarding" ? (
             <OnboardingLayout

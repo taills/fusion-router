@@ -1,6 +1,6 @@
-# Claude Code Router Docs
+# Fusion Router Docs
 
-Astro-powered documentation site for Claude Code Router.
+Astro-powered documentation site for Fusion Router.
 
 ## Commands
 

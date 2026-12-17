@@ -5,7 +5,7 @@
 `0a2c0abd48d2144ed0ac2ce4d954a661c51ffcb1`.
 
 It incorporates [ai-gateway PR #39](https://github.com/The-NeXT-AI/ai-gateway/pull/39)
-to end interrupted upstream SSE streams with a protocol-native error. CCR adds
+to end interrupted upstream SSE streams with a protocol-native error. Fusion Router adds
 the same protection after live protocol conversion, typed byte storage for large
 SSE lines, and a 64 MiB heap regression. Cancellation and already delivered
 terminal events do not get an additional terminal error. Exception text and
@@ -16,7 +16,7 @@ typechecking, running the upstream regressions, and packing the dependency. For
 a local source build, apply the patches to an isolated checkout of that revision
 in release order, build the gateway, and set `CCR_GATEWAY_SOURCE_DIR` (or
 `CCR_DOCKER_GATEWAY_SOURCE_DIR` for Docker) to that checkout. Set
-`CCR_TEST_GATEWAY_ENTRY` to its `dist/index.js` when running CCR's wire tests.
+`CCR_TEST_GATEWAY_ENTRY` to its `dist/index.js` when running Fusion Router's wire tests.
 The registry package alone does not contain this unreleased fix. Remove the
 patch when updating the pinned gateway to a revision containing these changes.
 
@@ -31,7 +31,7 @@ client-owned execution expected by the native protocol. Ordinary native models
 and virtual profiles without internal tools support the transparent path.
 
 `ai-gateway-stream-trace-before-billing.patch` keeps streamed responses in raw
-trace even when the billing adapter cannot convert the payload. CCR can then
+trace even when the billing adapter cannot convert the payload. Fusion Router can then
 read Token and cache usage from the captured provider response. The regression
 covers a native Responses SSE stream relayed successfully despite a billing
 parse failure.

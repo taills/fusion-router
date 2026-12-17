@@ -7,7 +7,7 @@ lead: 把基础模型和能力模型组合成新的可选模型，让你已经�
 
 ## 工作方式
 
-Fusion 的价值在于保留基础模型的手感，同时补齐它缺少的能力。基础模型继续负责推理、写作和代码生成；CCR 在需要时调用图像、搜索或 MCP 工具，把结果整理进上下文，再交给基础模型完成回答。
+Fusion 的价值在于保留基础模型的手感，同时补齐它缺少的能力。基础模型继续负责推理、写作和代码生成；Fusion Router 在需要时调用图像、搜索或 MCP 工具，把结果整理进上下文，再交给基础模型完成回答。
 
 保存后的 Fusion 模型会像普通模型一样出现在路由和配置中。保存结果是一个可复用的新模型：把强文本模型升级成视觉模型，把稳定代码模型升级成可联网模型，也可以把 Agent 模型接入团队内部工具。
 
@@ -27,3 +27,26 @@ Fusion 的价值在于保留基础模型的手感，同时补齐它缺少的能�
 - `代码模型 + Web Search = 可检索最新资料的代码模型`
 - `通用模型 + 生图/生视频工具 = 可产出媒体素材的 Agent 模型`
 - `通用模型 + 自定义 MCP 工具 = 可访问内部系统的 Agent 模型`
+
+## 虚拟模型组（Fork 增强）
+
+本分支的 Fusion 增加了虚拟模型组配置：
+
+- 在 Fusion 弹窗的 **Base model** 下方配置有序的 **Fallback models**，保存到 `baseModel.fallbackModels`。
+- 可以清空全部工具，只创建纯模型组（`tools: []`），不再强制要求挂载视觉/搜索/MCP 工具。
+- 模型列表中显示为 `Fusion/<别名>`；当请求的虚拟模型失败（网络错误、4xx/5xx）时，按 `fallbackModels` 顺序执行 `model-chain` 回退。
+- 配置示例：
+
+```json
+{
+  "baseModel": {
+    "fixedModel": "Primary/primary",
+    "fallbackModels": ["Primary/backup-one", "Primary/backup-two"],
+    "mode": "fixed"
+  },
+  "tools": [],
+  "match": { "exactAliases": ["opus-group"], "prefixes": [], "suffixes": [] }
+}
+```
+
+> 本分支保留上游 MIT 许可与版权，完整文档另见本仓库 `wiki/` 目录。

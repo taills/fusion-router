@@ -42,6 +42,9 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@18.3.1)
+      '@musistudio/lucide-morph-react':
+        specifier: ^1.0.0
+        version: 1.0.1(react@18.3.1)
       '@playwright/test':
         specifier: ^1.61.1
         version: 1.62.1
@@ -390,6 +393,14 @@ packages:
 
   '@math.gl/web-mercator@3.6.3':
     resolution: {integrity: sha512-UVrkSOs02YLehKaehrxhAejYMurehIHPfFQvPFZmdJHglHOU4V2cCUApTVEwOksvCp161ypEqVp+9H6mGhTTcw==}
+
+  '@musistudio/lucide-morph-react@1.0.1':
+    resolution: {integrity: sha512-r8vAJFluHm0GeArQz714aW8frjIMXcu9lt9THA1gLTHpS8M6GCVAAJMKubYoKUDbK39De7A/SMXDhnJTkf+uJA==}
+    peerDependencies:
+      react: '>=18'
+
+  '@musistudio/lucide-morph@1.0.1':
+    resolution: {integrity: sha512-llKt5x/pL1YGIu7C66YrRD+pOb2KCz6zHYstJuyQBr5gG9Uc3ptTCOUdTNPs7jTjAZaGJxltK0A8D5IKYbyksw==}
 
   '@noble/hashes@1.4.0':
     resolution: {integrity: sha512-V1JJ1WTRUqHHrOSh597hURcMqVKVGL/ea3kv0gSnEdsEZ0/+VyPghM1lMNGc00z7CIQorSvbKpuJkxvuHbvdbg==}
@@ -3080,6 +3091,13 @@ snapshots:
     dependencies:
       '@babel/runtime': 7.29.7
       gl-matrix: 3.4.4
+
+  '@musistudio/lucide-morph-react@1.0.1(react@18.3.1)':
+    dependencies:
+      '@musistudio/lucide-morph': 1.0.1
+      react: 18.3.1
+
+  '@musistudio/lucide-morph@1.0.1': {}
 
   '@noble/hashes@1.4.0': {}
 

@@ -25,8 +25,8 @@ import { applyProfileConfig, cleanupGeneratedBinBackups } from "@ccr/core/profil
 import { isDesktopAppRuntime } from "@ccr/core/runtime/desktop-app";
 import { windowsEnvironmentChangedPowerShellLines, windowsSystemCommand } from "@ccr/core/platform/windows-system";
 
-const ccrPathBlockStart = "# >>> Claude Code Router CLI >>>";
-const ccrPathBlockEnd = "# <<< Claude Code Router CLI <<<";
+const ccrPathBlockStart = "# >>> Fusion Router CLI >>>";
+const ccrPathBlockEnd = "# <<< Fusion Router CLI <<<";
 export const desktopCliCommandName = "ccr-app";
 const desktopCliRuntimeFileName = "ccr-cli.js";
 const desktopCliCommandNameEnv = "CCR_CLI_COMMAND_NAME";
@@ -2068,7 +2068,7 @@ function shellRcPathBlock(): string {
   const binDir = "$HOME/.claude-code-router/bin";
   return [
     ccrPathBlockStart,
-    "# Added by Claude Code Router. Enables the ccr-app command in new shells.",
+    "# Added by Fusion Router. Enables the ccr-app command in new shells.",
     'case ":$PATH:" in',
     `  *":${binDir}:"*) ;;`,
     `  *) export PATH="${binDir}:$PATH" ;;`,
@@ -2101,7 +2101,7 @@ function ensureFishPathBlock(file: string, binDir: string): void {
 function fishPathBlock(): string {
   return [
     ccrPathBlockStart,
-    "# Added by Claude Code Router. Enables the ccr-app command in new shells.",
+    "# Added by Fusion Router. Enables the ccr-app command in new shells.",
     'set -l ccr_bin "$HOME/.claude-code-router/bin"',
     "if not contains $ccr_bin $PATH",
     "    set -gx PATH $ccr_bin $PATH",

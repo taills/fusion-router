@@ -7,7 +7,7 @@ lead: Combine a base model with capability models or tools, turning a stable tex
 
 ## How Fusion works
 
-Fusion keeps the base model's reasoning, writing, and coding behavior, then adds the missing capability layer. When needed, CCR calls the vision, search, or MCP tool, organizes the result into context, and lets the base model produce the final answer.
+Fusion keeps the base model's reasoning, writing, and coding behavior, then adds the missing capability layer. When needed, Fusion Router calls the vision, search, or MCP tool, organizes the result into context, and lets the base model produce the final answer.
 
 After saving, a Fusion model appears in routing and Agent Profiles like a normal model. Treat it as a reusable new model: upgrade a strong text model into a vision model, a stable coding model into a web-search model, or an Agent model into one that can call internal tools.
 
@@ -27,3 +27,26 @@ Use names that make the capability source obvious:
 - `Coding model + Web Search = coding model with live retrieval`
 - `General model + image/video generation tools = Agent model that can produce media assets`
 - `General model + custom MCP tool = Agent model that can access internal systems`
+
+## Virtual model groups (fork enhancement)
+
+This fork adds virtual model group configuration to Fusion:
+
+- Configure an ordered **Fallback models** list under **Base model** in the Fusion dialog; it is stored as `baseModel.fallbackModels`.
+- You may leave all tools empty and create a pure model group (`tools: []`); attaching a vision/search/MCP tool is no longer required.
+- The model discovery list exposes it as `Fusion/<alias>`; when the virtual model fails (network error, 4xx/5xx), the gateway tries `fallbackModels` in order using `model-chain`.
+- Configuration example:
+
+```json
+{
+  "baseModel": {
+    "fixedModel": "Primary/primary",
+    "fallbackModels": ["Primary/backup-one", "Primary/backup-two"],
+    "mode": "fixed"
+  },
+  "tools": [],
+  "match": { "exactAliases": ["opus-group"], "prefixes": [], "suffixes": [] }
+}
+```
+
+> Upstream MIT copyright and license are preserved. See the repository `wiki/` directory for adapted documentation.

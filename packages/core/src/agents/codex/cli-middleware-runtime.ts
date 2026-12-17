@@ -81,7 +81,7 @@ function resolveConfigDir() {
   if (process.platform === "win32") {
     const appData = process.env.APPDATA || process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Roaming");
     const current = path.join(appData, "claude-code-router");
-    const legacy = path.join(appData, "Claude Code Router");
+    const legacy = path.join(appData, "Fusion Router");
     return fs.existsSync(current) || !fs.existsSync(legacy) ? current : legacy;
   }
   return path.join(os.homedir(), ".claude-code-router");

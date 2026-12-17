@@ -559,7 +559,7 @@ export function createProfileDraft(agent: ProfileConfig["agent"] = "claude-code"
     name: name ?? profileAgentLabel(agent),
     opusModel: "",
     providerId: "claude-code-router",
-    providerName: "Claude Code Router",
+    providerName: "Fusion Router",
     ...createProfileRoutingDraft(),
     scope: "ccr",
     settingsFile: "~/.claude/settings.json",
@@ -654,7 +654,7 @@ export function createProfileDraftFromProfile(profile: ProfileConfig, botConfigs
     managedCompact: Boolean(profile.managedCompact),
     model: profile.model,
     providerId: profile.providerId ?? "claude-code-router",
-    providerName: profile.providerName ?? "Claude Code Router",
+    providerName: profile.providerName ?? "Fusion Router",
     scope: normalizeProfileFormScope(profile.scope),
     showAllSessions: profile.agent === "zcode" || profile.agent === "opencode" || profile.agent === "kilo" || profile.agent === "workbuddy" ? false : Boolean(profile.showAllSessions),
     surface
@@ -756,7 +756,7 @@ export function profileConfigFromDraft(
     name: draft.name,
     opusModel: draft.opusModel,
     providerId: draft.providerId.trim() || "claude-code-router",
-    providerName: draft.providerName.trim() || "Claude Code Router",
+    providerName: draft.providerName.trim() || "Fusion Router",
     ...(routing ? { routing } : {}),
     scope: draft.scope,
     settingsFile: draft.settingsFile,
@@ -1323,7 +1323,7 @@ export function profileSummaryItems(
   const managedCompactItems = profile.agent === "zcode"
     ? []
     : profile.managedCompact
-      ? [{ label: t("CCR managed compact"), value: t("Enabled") }]
+      ? [{ label: t("Fusion Router managed compact"), value: t("Enabled") }]
       : [];
   const routing = normalizeProfileRoutingConfig(profile.routing);
   const routingParts = [
@@ -1493,7 +1493,7 @@ export function normalizeProfileItem(profile: ProfileConfig, index: number): Pro
     model,
     name,
     providerId: profile.providerId?.trim() || "claude-code-router",
-    providerName: profile.providerName?.trim() || "Claude Code Router",
+    providerName: profile.providerName?.trim() || "Fusion Router",
     ...(routing ? { routing } : {}),
     scope,
     showAllSessions: agent === "zcode" || agent === "opencode" || agent === "kilo" || agent === "workbuddy" ? false : Boolean(profile.showAllSessions),
@@ -1740,7 +1740,7 @@ export function profileScopeLabel(scope: ProfileScope): string {
   if (scope === "custom") {
     return "Custom config path";
   }
-  return "Only opened from CCR";
+  return "Only opened from Fusion Router";
 }
 
 export function profileSurfaceLabel(surface: ProfileSurface): string {

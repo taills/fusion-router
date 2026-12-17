@@ -112,7 +112,7 @@ test("generated Codex middleware fallback retains the catalog's tool commentary 
 
 test("generated Codex CLI middleware converts Windows SDK paths before URL scheme detection", () => {
   const fn = evaluateRuntimeFunction("botGatewaySdkImportSpecifier");
-  const windowsPath = "C:\\Users\\macao\\AppData\\Local\\Programs\\Claude Code Router\\resources\\app.asar\\dist\\main\\bot-gateway-sdk\\dist\\index.js";
+  const windowsPath = "C:\\Users\\macao\\AppData\\Local\\Programs\\Fusion Router\\resources\\app.asar\\dist\\main\\bot-gateway-sdk\\dist\\index.js";
 
   assert.equal(
     fn(windowsPath),

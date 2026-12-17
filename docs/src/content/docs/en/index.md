@@ -1,17 +1,19 @@
 ---
-title: Claude Code Router
-pageTitle: Claude Code Router documentation
+title: Fusion Router documentation (fork edition)
+pageTitle: Fusion Router fork documentation
 eyebrow: Product Documentation
-lead: "Covers what CCR does, how the docs are organized, and the recommended reading order. Start here if you are new to CCR."
+lead: "Covers what Fusion Router and this fork add (Fusion virtual model groups, route-script fallback), how the docs are organized, and the recommended reading order."
 ---
 
-## What CCR can do
+> **Fork notice**: This page is adapted from the upstream MIT-licensed Fusion Router documentation (https://ccrdesk.top/); the original copyright and MIT license are preserved. This fork adds Fusion virtual model groups (`baseModel.fallbackModels`, tool-free model groups) and merges upstream stability/feature PRs. The adapted content is mirrored in `wiki/Docs-Index.md`.
 
-CCR is a model gateway that runs locally (or on your own server): it receives requests from agents like Claude Code and Codex, forwards them to any provider according to your routing config, and logs everything. Core capabilities:
+## What Fusion Router can do
+
+Fusion Router is a model gateway that runs locally (or on your own server): it receives requests from agents like Claude Code and Codex, forwards them to any provider according to your routing config, and logs everything. Core capabilities:
 
 - **Connect any provider**: OpenRouter, DeepSeek, Z.AI, or any service compatible with the OpenAI, Anthropic, or Gemini APIs, with multi-key rotation and usage tracking.
 - **Smart routing**: pick models with conditional rules, rewrite requests, retry on failure, and fall back to backup models; Claude Code Subagents and Workflows can pick different models automatically.
-- **Fusion models**: combine a text model with vision, web search, image generation, video generation, or custom MCP tools into a new model.
+- **Fusion models and virtual model groups**: combine a text model with vision, web search, image generation, video generation, or custom MCP tools into a new model; this fork also supports tool-free virtual model groups with ordered fallback models.
 - **ToolHub**: collapse many MCP servers into one dynamic tool-resolution entry point.
 - **AgentClaw**: turn an agent on your machine into a bot reachable from Slack, Discord, Weixin, and other IM platforms.
 - **Logs and observability**: request logs record the provider, model, latency, tokens, and cost of every request; the Observability page shows each agent's execution trace.
@@ -22,7 +24,7 @@ The top-level nav holds Quick start and the featured capabilities (Fusion, ToolH
 
 | Page | Contents |
 | --- | --- |
-| [Documentation](./) | What CCR does, the doc structure, and the reading path |
+| [Documentation](./) | What Fusion Router does, the doc structure, and the reading path |
 | [Quick start](guides/) | Desktop, CLI, and Docker installation, plus provider and Agent Config setup; the sidebar's "Detailed configuration" group covers every settings page |
 | [Fusion](fusion/) | Combine a base model with vision, web search, MCP tools, image generation, or video generation into a new model |
 | [ToolHub](toolhub/) | Collapse many MCP servers into one dynamic tool-resolution entry point |
@@ -35,10 +37,10 @@ AgentClaw platform guides are child pages under the AgentClaw section — one pa
 
 ## Reading path
 
-New to CCR? Read in this order:
+New to Fusion Router? Read in this order:
 
-1. [Install and start CCR](guides/install/): choose between the desktop app, npm CLI, and Docker; see the [CLI reference](guides/cli/) for commands and [Docker deployment](guides/docker/) for containers.
+1. [Install and start Fusion Router](guides/install/): choose between the desktop app, npm CLI, and Docker; see the [CLI reference](guides/cli/) for commands and [Docker deployment](guides/docker/) for containers.
 2. [Add a provider](guides/provider/): add at least one provider and verify it with protocol detection and connectivity checks.
-3. [Connect Agent Config](guides/agent-profile/): point agents like Claude Code at CCR.
-4. [Enable logging and observability](guides/observability/): confirm in the request log that traffic actually goes through CCR.
+3. [Connect Agent Config](guides/agent-profile/): point agents like Claude Code at Fusion Router.
+4. [Enable logging and observability](guides/observability/): confirm in the request log that traffic actually goes through Fusion Router.
 5. Then go deeper as needed: [Detailed configuration](configuration/overview/) covers every settings page; [Routing](routing/), [Fusion](fusion/), and [AgentClaw](agentclaw/) cover the featured capabilities; [Q&A](troubleshooting/) collects common issues like 401, 404, timeouts, and unexpected routing.

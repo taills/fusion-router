@@ -36,7 +36,7 @@ function writeRendererFixture() {
   writeFileSync(path.join(assetsDir, "main-0123abcd.js"), "console.log('hashed');", "utf8");
   writeFileSync(
     path.join(homeDir, "index.html"),
-    '<!doctype html><html><head><title>Claude Code Router</title></head><body><div id="root"></div></body></html>',
+    '<!doctype html><html><head><title>Fusion Router</title></head><body><div id="root"></div></body></html>',
     "utf8"
   );
 }
@@ -82,7 +82,7 @@ test("web RPC accepts loopback tools with a valid auth token", async () => {
 
     assert.equal(response.status, 200);
     assert.equal(payload.ok, true);
-    assert.equal(payload.value.name, "Claude Code Router");
+    assert.equal(payload.value.name, "Fusion Router");
   } finally {
     await runtime.close();
   }

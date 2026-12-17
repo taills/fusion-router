@@ -160,7 +160,7 @@ test("botGatewayProfileEnv defaults iMessage to local auth", () => {
 });
 
 test("botGatewaySdkImportSpecifier converts Windows absolute paths before URL scheme detection", () => {
-  const windowsPath = "C:\\Users\\macao\\AppData\\Local\\Programs\\Claude Code Router\\resources\\app.asar\\dist\\main\\bot-gateway-sdk\\dist\\index.js";
+  const windowsPath = "C:\\Users\\macao\\AppData\\Local\\Programs\\Fusion Router\\resources\\app.asar\\dist\\main\\bot-gateway-sdk\\dist\\index.js";
 
   assert.equal(
     botGatewaySdkImportSpecifier(windowsPath),
