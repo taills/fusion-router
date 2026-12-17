@@ -94,7 +94,7 @@ async function downloadModelCatalog(url: string, sourceHash: string, file: strin
     const now = new Date(Date.now());
     await utimes(file, now, now).catch(() => undefined);
   } catch (error) {
-    resetModelCatalogRefreshThrottleForTest();
+    lastAttempt = Date.now();
     if (existsSync(file)) {
       const now = new Date(Date.now());
       await utimes(file, now, now).catch(() => undefined);
