@@ -27,7 +27,7 @@ import { windowsEnvironmentChangedPowerShellLines, windowsSystemCommand } from "
 
 const ccrPathBlockStart = "# >>> Fusion Router CLI >>>";
 const ccrPathBlockEnd = "# <<< Fusion Router CLI <<<";
-export const desktopCliCommandName = "ccr-app";
+export const desktopCliCommandName = "fr-app";
 const desktopCliRuntimeFileName = "ccr-cli.js";
 const desktopCliCommandNameEnv = "CCR_CLI_COMMAND_NAME";
 export const CCR_CLI_COMPANION_RUNTIME_FILE_NAMES = [
@@ -114,7 +114,7 @@ export async function getProfileOpenCommand(config: AppConfig, request: ProfileO
     ensureCcrCliLauncher(config);
   }
   return {
-    command: profileOpenCommand(profile, surface, options.commandName ?? "ccr", commandProfileRef(config, profile)),
+    command: profileOpenCommand(profile, surface, options.commandName ?? "fr", commandProfileRef(config, profile)),
     profileId: profile.id,
     profileName: profile.name,
     surface
@@ -416,7 +416,7 @@ async function ensureGatewayConfigRunning(
     if (existingGateway.state === "unavailable") {
       if (!startIfMissing) {
         const reason = existingGateway.reason ? `: ${existingGateway.reason}` : "";
-        throw new ProfileGatewayUnavailableError(`CCR gateway is not running at ${profileGatewayEndpoint(config)}${reason}. Start CCR Desktop or run ccr start before opening ${appName}.`);
+        throw new ProfileGatewayUnavailableError(`CCR gateway is not running at ${profileGatewayEndpoint(config)}${reason}. Start CCR Desktop or run fr start before opening ${appName}.`);
       }
     } else {
       throw new Error(existingGatewayConflictMessage(existingGateway, appName));
@@ -424,7 +424,7 @@ async function ensureGatewayConfigRunning(
   }
 
   if (!startIfMissing) {
-    throw new ProfileGatewayUnavailableError(`CCR gateway is not running at ${profileGatewayEndpoint(config)}. Start CCR Desktop or run ccr start before opening ${appName}.`);
+    throw new ProfileGatewayUnavailableError(`CCR gateway is not running at ${profileGatewayEndpoint(config)}. Start CCR Desktop or run fr start before opening ${appName}.`);
   }
 
   const startedStatus = await gatewayService.start(config);
@@ -494,7 +494,7 @@ async function probeExistingProfileGateway(
         if (!rootSupportsClaudeCodeWif(rootProbe.payload)) {
           return {
             endpoint,
-            message: "The running CCR gateway does not advertise the Claude Code WIF token endpoint. Restart CCR Desktop or run ccr start to use WIF authentication.",
+            message: "The running CCR gateway does not advertise the Claude Code WIF token endpoint. Restart CCR Desktop or run fr start to use WIF authentication.",
             state: "incompatible"
           };
         }
@@ -725,10 +725,10 @@ function unquoteShellValue(value: string): string {
 function existingGatewayConflictMessage(probe: ExistingProfileGatewayProbe, appName: string): string {
   if (probe.state === "unauthorized") {
     const details = probe.message ? ` ${probe.message}` : "";
-    return `CCR gateway is already running at ${probe.endpoint}, but it does not accept the API key for ${appName}.${details} Restart CCR Desktop or run ccr start to refresh the gateway before opening this profile.`;
+    return `CCR gateway is already running at ${probe.endpoint}, but it does not accept the API key for ${appName}.${details} Restart CCR Desktop or run fr start to refresh the gateway before opening this profile.`;
   }
   if (probe.state === "unusable") {
-    return `CCR gateway is already running at ${probe.endpoint}, but it cannot serve ${appName} right now (HTTP ${probe.status}). Restart CCR Desktop or run ccr start to refresh the gateway before opening this profile.`;
+    return `CCR gateway is already running at ${probe.endpoint}, but it cannot serve ${appName} right now (HTTP ${probe.status}). Restart CCR Desktop or run fr start to refresh the gateway before opening this profile.`;
   }
   if (probe.state === "incompatible") {
     return `CCR gateway is already running at ${probe.endpoint}, but it is not compatible with ${appName}. ${probe.message}`;
@@ -1766,24 +1766,27 @@ export function ensureCcrCliLauncher(config?: AppConfig, options: EnsureCcrCliLa
 }
 
 function cleanupLegacyCcrCliLauncher(binDir: string): void {
-  const legacyLauncherFile = path.join(binDir, process.platform === "win32" ? "ccr.cmd" : "ccr");
-  if (!existsSync(legacyLauncherFile)) {
-    return;
-  }
-  try {
-    const source = readFileSync(legacyLauncherFile, "utf8");
-    if (!isLegacyManagedCcrCliLauncher(source)) {
-      return;
+  const legacyLauncherNames = process.platform === "win32" ? ["ccr.cmd", "ccr-app.cmd"] : ["ccr", "ccr-app"];
+  for (const launcherName of legacyLauncherNames) {
+    const legacyLauncherFile = path.join(binDir, launcherName);
+    if (!existsSync(legacyLauncherFile)) {
+      continue;
     }
-    rmSync(legacyLauncherFile, { force: true });
-  } catch (error) {
-    console.warn(`[profile] Failed to remove legacy ccr launcher: ${formatError(error)}`);
+    try {
+      const source = readFileSync(legacyLauncherFile, "utf8");
+      if (!isLegacyManagedCcrCliLauncher(source)) {
+        continue;
+      }
+      rmSync(legacyLauncherFile, { force: true });
+    } catch (error) {
+      console.warn(`[profile] Failed to remove legacy ${launcherName} launcher: ${formatError(error)}`);
+    }
   }
 }
 
 function isLegacyManagedCcrCliLauncher(source: string): boolean {
   return source.includes("CCR_CLI_NODE_PATH") &&
-    source.includes(desktopCliRuntimeFileName) &&
+    (source.includes(desktopCliRuntimeFileName) || source.includes("ccr-cli.js")) &&
     source.includes("ELECTRON_RUN_AS_NODE=1") &&
     source.includes("CCR_NODE_BIN");
 }
@@ -1802,7 +1805,7 @@ function findBundledCcrCliSource(): string {
   ];
   const source = candidates.find((candidate) => existsSync(candidate));
   if (!source) {
-    throw new Error(`CCR CLI runtime was not found. Rebuild or reinstall CCR and try again. Checked: ${candidates.join(", ")}`);
+    throw new Error(`Fusion Router CLI runtime was not found. Rebuild or reinstall Fusion Router and try again. Checked: ${candidates.join(", ")}`);
   }
   return source;
 }
@@ -1943,7 +1946,7 @@ function persistCcrBinOnPath(binDir: string): void {
     }
     ensurePosixShellPath(binDir);
   } catch (error) {
-    console.warn(`[profile] Failed to persist ccr PATH: ${formatError(error)}`);
+    console.warn(`[profile] Failed to persist Fusion Router CLI PATH: ${formatError(error)}`);
   }
 }
 
@@ -2068,7 +2071,7 @@ function shellRcPathBlock(): string {
   const binDir = "$HOME/.fusion-router/bin";
   return [
     ccrPathBlockStart,
-    "# Added by Fusion Router. Enables the ccr-app command in new shells.",
+    "# Added by Fusion Router. Enables the fr-app command in new shells.",
     'case ":$PATH:" in',
     `  *":${binDir}:"*) ;;`,
     `  *) export PATH="${binDir}:$PATH" ;;`,
@@ -2101,7 +2104,7 @@ function ensureFishPathBlock(file: string, binDir: string): void {
 function fishPathBlock(): string {
   return [
     ccrPathBlockStart,
-    "# Added by Fusion Router. Enables the ccr-app command in new shells.",
+    "# Added by Fusion Router. Enables the fr-app command in new shells.",
     'set -l ccr_bin "$HOME/.fusion-router/bin"',
     "if not contains $ccr_bin $PATH",
     "    set -gx PATH $ccr_bin $PATH",

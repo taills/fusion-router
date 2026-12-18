@@ -3295,7 +3295,7 @@ function App() {
         <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-background text-foreground max-[720px]:flex-col">
           {authRequired ? (
             <ConfigUnavailableLayout
-              detail={t("The management token in this tab is missing or no longer valid. Reopen the URL printed by ccr ui to reconnect.")}
+              detail={t("The management token in this tab is missing or no longer valid. Reopen the URL printed by fr ui to reconnect.")}
               title={t("Reconnect to Fusion Router")}
             />
           ) : configLoadError ? (

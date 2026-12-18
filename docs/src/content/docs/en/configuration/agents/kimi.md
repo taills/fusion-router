@@ -34,7 +34,7 @@ Kimi CLI is fixed to **Only opened from Fusion Router** and **CLI only**, so tho
 | Field | How to set it | Effect |
 | --- | --- | --- |
 | Agent | Choose **Kimi CLI** | Creates a Kimi CLI launch entry in Fusion Router. |
-| Config name | Free text, e.g. `Kimi - Work` | Identifies the profile. Desktop commands use `ccr-app "<name>"`; CLI commands use `ccr "<name>"`. |
+| Config name | Free text, e.g. `Kimi - Work` | Identifies the profile. Desktop commands use `fr-app "<name>"`; CLI commands use `fr "<name>"`. |
 | Enabled | Toggle on/off | Disabled profiles are not applied and not offered as launch entries. |
 | Kimi model | A provider model or Fusion model | The default model. At least one model is required. |
 | Available models | One or more provider/Fusion models | Models available from Kimi's `/model` menu. The default model is always included. |
@@ -45,13 +45,13 @@ Kimi CLI is fixed to **Only opened from Fusion Router** and **CLI only**, so tho
 Desktop command copied from the profile card:
 
 ```text
-ccr-app "Kimi - Work"
+fr-app "Kimi - Work"
 ```
 
 For CLI, run:
 
 ```text
-ccr "Kimi - Work"
+fr "Kimi - Work"
 ```
 
 Inside Kimi CLI, use `/model` to switch among the default and available models. Every selection stays routed through Fusion Router's providers, routing, and Fusion.
@@ -62,7 +62,7 @@ Create separate Kimi CLI profiles when you want different default models or mode
 
 ## Verify
 
-1. Run the desktop `ccr-app` command copied from the profile card, or the CLI `ccr` command.
+1. Run the desktop `fr-app` command copied from the profile card, or the CLI `fr` command.
 2. Send one message in Kimi CLI and confirm it replies.
 3. Open **Request logs** in Fusion Router and confirm the request passed through the gateway.
 4. Run `/model` and confirm the default plus available models appear.

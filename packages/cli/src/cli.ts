@@ -68,7 +68,7 @@ const profileGatewayIdleGraceMs = 2_000;
 const profileGatewayLeasePollMs = 500;
 const webAuthHeader = "x-ccr-web-auth";
 const webAuthQueryParam = "ccr_web_token";
-const defaultCliCommandName = "ccr";
+const defaultCliCommandName = "fr";
 const prepareProfileOnlyEnv = "CCR_CLI_PREPARE_PROFILE_ONLY";
 
 async function main(): Promise<void> {
@@ -420,15 +420,15 @@ async function startService(options: WebCliOptions): Promise<ServiceState> {
     });
     const spawnError = await waitForImmediateSpawnError(child, 1000);
     if (spawnError) {
-      throw new Error(`Failed to start CCR service: ${spawnError}`);
+      throw new Error(`Failed to start Fusion Router service: ${spawnError}`);
     }
     child.unref();
 
     const state = await waitForServiceState(child.pid, serviceStartTimeoutMs);
     if (!state) {
-      throw new Error(`CCR service did not report ready within ${serviceStartTimeoutMs}ms.`);
+      throw new Error(`Fusion Router service did not report ready within ${serviceStartTimeoutMs}ms.`);
     }
-    process.stdout.write(`CCR service started at ${state.url} (pid ${state.pid}).\n`);
+    process.stdout.write(`Fusion Router service started at ${state.url} (pid ${state.pid}).\n`);
     if (options.open) {
       await openManagementUrl(state.url);
     }
@@ -443,7 +443,7 @@ async function reuseRunningService(current: ServiceState, options: WebCliOptions
   if (options.startGateway && (!state.startGateway || options.ensureGatewayRunning)) {
     const gatewayStatus = await callServiceRpc<GatewayStatus>(state, "startGateway");
     if (gatewayStatus.state !== "running") {
-      throw new Error(gatewayStatus.lastError || "CCR service did not start the gateway.");
+      throw new Error(gatewayStatus.lastError || "Fusion Router service did not start the gateway.");
     }
     state = { ...state, startGateway: true };
   }
@@ -453,7 +453,7 @@ async function reuseRunningService(current: ServiceState, options: WebCliOptions
   if (state !== current) {
     writeServiceState(state);
   }
-  process.stdout.write(`CCR service is already running at ${state.url} (pid ${state.pid}).\n`);
+  process.stdout.write(`Fusion Router service is already running at ${state.url} (pid ${state.pid}).\n`);
   if (options.open) {
     await openManagementUrl(state.url);
   }
@@ -509,7 +509,7 @@ async function runWebServer(options: WebCliOptions): Promise<void> {
           url
         });
       }
-      process.stdout.write(`CCR web management is running at ${url}\n`);
+      process.stdout.write(`Fusion Router web management is running at ${url}\n`);
       if (options.open) {
         opened = true;
         void openManagementUrl(url);
@@ -570,13 +570,13 @@ async function runWebServer(options: WebCliOptions): Promise<void> {
 async function stopService(): Promise<void> {
   const state = readServiceState();
   if (!state) {
-    process.stdout.write("CCR service is not running.\n");
+    process.stdout.write("Fusion Router service is not running.\n");
     return;
   }
   const verification = await verifyServiceState(state);
   if (!verification.ok) {
     clearServiceState(state.pid);
-    process.stdout.write("CCR service is not running.\n");
+    process.stdout.write("Fusion Router service is not running.\n");
     return;
   }
 
@@ -585,10 +585,10 @@ async function stopService(): Promise<void> {
     ? await waitForProcessExit(state.pid, serviceStopTimeoutMs)
     : await waitForServiceUnavailable(state, serviceStopTimeoutMs);
   if (!stopped) {
-    throw new Error(`CCR service did not stop within ${serviceStopTimeoutMs}ms.`);
+    throw new Error(`Fusion Router service did not stop within ${serviceStopTimeoutMs}ms.`);
   }
   clearServiceState(state.pid);
-  process.stdout.write("CCR service stopped.\n");
+  process.stdout.write("Fusion Router service stopped.\n");
 }
 
 function printHelp(exitCode: number): void {
@@ -651,7 +651,7 @@ function printUiHelp(exitCode: number): void {
     "Usage:",
     `  ${command} ui [--daemon] [--host <host>] [--port <port>] [--open|--no-open] [--gateway|--no-gateway]`,
     "",
-    "Starts the background CCR service if needed and opens the management UI in the default browser.",
+    "Starts the background Fusion Router service if needed and opens the management UI in the default browser.",
     "",
     "Options:",
     "  --daemon         Run the management server in the background (default for ui).",
@@ -678,7 +678,7 @@ function printStopHelp(exitCode: number): void {
     "Usage:",
     `  ${command} stop`,
     "",
-    `Stops the background CCR service started by \`${command} start\`.`
+    `Stops the background Fusion Router service started by \`${command} start\`.`
   ].join("\n");
   const stream = exitCode === 0 ? process.stdout : process.stderr;
   stream.write(`${output}\n`);
@@ -873,7 +873,7 @@ async function acquireServiceStartLock(): Promise<() => void> {
       await delay(100);
     }
   }
-  throw new Error(`Timed out waiting for the CCR service startup lock after ${serviceStartTimeoutMs + 5_000}ms.`);
+  throw new Error(`Timed out waiting for the Fusion Router service startup lock after ${serviceStartTimeoutMs + 5_000}ms.`);
 }
 
 function readJsonRecord(file: string): Record<string, unknown> | undefined {
@@ -979,7 +979,7 @@ async function callServiceRpc<T>(state: ServiceState, method: string, args: unkn
   const endpoint = serviceRpcEndpoint(state.url);
   const authToken = serviceAuthToken(state.url);
   if (!endpoint || !authToken) {
-    throw new Error("CCR service state does not include a usable management URL.");
+    throw new Error("Fusion Router service state does not include a usable management URL.");
   }
 
   const controller = new AbortController();
@@ -996,7 +996,7 @@ async function callServiceRpc<T>(state: ServiceState, method: string, args: unkn
     });
     const payload = await response.json().catch(() => undefined) as { ok?: boolean; value?: T } | undefined;
     if (!response.ok || !payload?.ok) {
-      throw new Error(`CCR service RPC ${method} failed with HTTP ${response.status}`);
+      throw new Error(`Fusion Router service RPC ${method} failed with HTTP ${response.status}`);
     }
     return payload.value as T;
   } finally {

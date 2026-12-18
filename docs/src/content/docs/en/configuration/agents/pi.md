@@ -34,7 +34,7 @@ Pi is fixed to **Only opened from Fusion Router** and **CLI only**, so those two
 | Field | How to set it | Effect |
 | --- | --- | --- |
 | Agent | Choose **Pi** | Creates a Pi launch entry in Fusion Router. |
-| Config name | Free text, e.g. `Pi - Work` | Identifies the profile. Desktop commands use `ccr-app "<name>"`; CLI commands use `ccr "<name>"`. |
+| Config name | Free text, e.g. `Pi - Work` | Identifies the profile. Desktop commands use `fr-app "<name>"`; CLI commands use `fr "<name>"`. |
 | Enabled | Toggle on/off | Disabled profiles are not applied and not offered as launch entries. |
 | Model | A provider model or Fusion model | The model Pi uses for every turn. |
 | Environment variables | Key/value rows | Optional advanced overrides; leave empty for normal use. |
@@ -44,13 +44,13 @@ Pi is fixed to **Only opened from Fusion Router** and **CLI only**, so those two
 Desktop command copied from the profile card:
 
 ```text
-ccr-app "Pi - Work"
+fr-app "Pi - Work"
 ```
 
 For CLI, run:
 
 ```text
-ccr "Pi - Work"
+fr "Pi - Work"
 ```
 
 ## Multi-instance
@@ -59,7 +59,7 @@ Create separate Pi profiles when you want separate launch entries with different
 
 ## Verify
 
-1. Run the desktop `ccr-app` command copied from the profile card, or the CLI `ccr` command.
+1. Run the desktop `fr-app` command copied from the profile card, or the CLI `fr` command.
 2. Send one message in Pi and confirm it replies.
 3. Open **Request logs** in Fusion Router and confirm the request passed through the gateway.
 

@@ -277,9 +277,9 @@ test("profile config paths honor CCR, custom, and global scopes", () => {
 });
 
 test("profileOpenCommand quotes profile references for shell usage", () => {
-  const cliCommand = profileOpenCommand(claudeProfile, "cli", "ccr", "Claude Main");
-  const appCommand = profileOpenCommand(codexProfile, "app", "ccr", "Codex Main");
-  const workbuddyCommand = profileOpenCommand(workbuddyProfile, undefined, "ccr", "Workbuddy Main");
+  const cliCommand = profileOpenCommand(claudeProfile, "cli", "fr", "Claude Main");
+  const appCommand = profileOpenCommand(codexProfile, "app", "fr", "Codex Main");
+  const workbuddyCommand = profileOpenCommand(workbuddyProfile, undefined, "fr", "Workbuddy Main");
 
   assert.match(cliCommand, /Claude/);
   assert.match(cliCommand, /Main/);

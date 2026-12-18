@@ -210,13 +210,13 @@ test("opening the update entry only checks when the status is not already action
 test("#2030 ConfigUnavailableLayout reports the failure instead of an empty setup", () => {
   const markup = renderToStaticMarkup(
     <AppI18nContext.Provider value={appCopy.en}>
-      <ConfigUnavailableLayout detail="Reopen the URL printed by ccr ui." title="Reconnect to Fusion Router" />
+      <ConfigUnavailableLayout detail="Reopen the URL printed by fr ui." title="Reconnect to Fusion Router" />
     </AppI18nContext.Provider>
   );
 
   assert.match(markup, /role="alert"/);
   assert.match(markup, /Reconnect to Fusion Router/);
-  assert.match(markup, /Reopen the URL printed by ccr ui\./);
+  assert.match(markup, /Reopen the URL printed by fr ui\./);
   // The onboarding wizard must not be reachable from this state.
   assert.doesNotMatch(markup, /Configure provider|Connect agent|Let's start/);
 });

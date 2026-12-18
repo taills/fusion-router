@@ -37,7 +37,7 @@ Use this page when you want to route Claude Code to a non-Anthropic provider, pi
 | Field | How to set it | Effect |
 | --- | --- | --- |
 | Agent | Choose **Claude Code** | Creates Claude Code launch entries in Fusion Router. |
-| Config name | Free text, e.g. `Claude Code - Work` | Identifies the profile in Fusion Router. Desktop commands use `ccr-app "<name>"`; CLI commands use `ccr "<name>"`. |
+| Config name | Free text, e.g. `Claude Code - Work` | Identifies the profile in Fusion Router. Desktop commands use `fr-app "<name>"`; CLI commands use `fr "<name>"`. |
 | Enabled | Toggle on/off | Disabled profiles are not applied and are not offered as launch entries. |
 | Effect scope | `Only opened from CCR` / `System default` | Keeps changes limited to Fusion Router launches, or makes this the system-default Claude Code profile. Only one enabled system-default Claude Code profile is allowed. |
 | Entry mode | `CLI & APP` / `CLI only` / `App only` | `CLI & APP` exposes both the terminal command and the App button; `CLI only` only generates a CLI command; `App only` only exposes the App. |
@@ -66,11 +66,11 @@ Claude Code picks a model per tier. The **Model** field sets the default. The op
 
 - **CLI:** click the terminal button on the desktop profile card and run the copied command:
   ```text
-  ccr-app "Claude Code - Work"
+  fr-app "Claude Code - Work"
   ```
   For CLI, run:
   ```text
-  ccr "Claude Code - Work"
+  fr "Claude Code - Work"
   ```
   Inside Claude Code, run `/model` to view and switch the models Fusion Router exposes.
 - **App:** click the play button. Fusion Router opens Claude App with this profile. Reopening the same profile activates the existing window.

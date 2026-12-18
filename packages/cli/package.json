@@ -20,7 +20,7 @@
   ],
   "main": "dist/main/cli.js",
   "bin": {
-    "ccr": "dist/main/cli.js",
+    "fr": "dist/main/cli.js",
     "fusion-router": "dist/main/cli.js"
   },
   "files": [

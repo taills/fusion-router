@@ -34,7 +34,7 @@ Grok CLI is fixed to **Only opened from Fusion Router** and **CLI only**, so tho
 | Field | How to set it | Effect |
 | --- | --- | --- |
 | Agent | Choose **Grok CLI** | Creates a Grok CLI launch entry in Fusion Router. |
-| Config name | Free text, e.g. `Grok - Work` | Identifies the profile. Desktop commands use `ccr-app "<name>"`; CLI commands use `ccr "<name>"`. |
+| Config name | Free text, e.g. `Grok - Work` | Identifies the profile. Desktop commands use `fr-app "<name>"`; CLI commands use `fr "<name>"`. |
 | Enabled | Toggle on/off | Disabled profiles are not applied and not offered as launch entries. |
 | Model | A provider model or Fusion model | The model Grok CLI uses at startup. |
 | Environment variables | Key/value rows | Optional advanced overrides; leave empty for normal use. |
@@ -44,13 +44,13 @@ Grok CLI is fixed to **Only opened from Fusion Router** and **CLI only**, so tho
 Desktop command copied from the profile card:
 
 ```text
-ccr-app "Grok - Work"
+fr-app "Grok - Work"
 ```
 
 For CLI, run:
 
 ```text
-ccr "Grok - Work"
+fr "Grok - Work"
 ```
 
 Inside Grok CLI, use `/model` to switch among the provider and Fusion models Fusion Router returns; switched requests still go through Fusion Router.
@@ -61,7 +61,7 @@ Create separate Grok CLI profiles when you want separate launch entries with dif
 
 ## Verify
 
-1. Run the desktop `ccr-app` command copied from the profile card, or the CLI `ccr` command.
+1. Run the desktop `fr-app` command copied from the profile card, or the CLI `fr` command.
 2. Send one message in Grok CLI and confirm it replies.
 3. Open **Request logs** in Fusion Router and confirm the request passed through the gateway.
 4. Run `/model` and confirm the Fusion Router-exposed models appear.

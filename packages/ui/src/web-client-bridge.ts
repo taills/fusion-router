@@ -51,7 +51,7 @@ async function rpc(method: string, args: unknown[] = [], token = webAuthToken): 
     const message = payload && !payload.ok
       ? payload.error.message
       : response.status === 404
-        ? "Fusion Router management service is unavailable. Make sure the Fusion Router app or ccr ui command is running, then retry."
+        ? "Fusion Router management service is unavailable. Make sure the Fusion Router app or fr ui command is running, then retry."
         : `Fusion Router web API failed with HTTP ${response.status}`;
     throw Object.assign(new Error(message), { status: response.status });
   }

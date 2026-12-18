@@ -11,8 +11,8 @@ Fusion Router is available as a desktop app, a Node.js 22+ npm CLI, and a single
 
 | Distribution | Start entry | Default management | Default model gateway |
 | --- | --- | --- | --- |
-| Desktop | App UI / `ccr-app` | In-app window | `http://127.0.0.1:3456` |
-| npm CLI | `ccr ui` / `ccr serve` | `http://127.0.0.1:3458` | `http://127.0.0.1:3456` |
+| Desktop | App UI / `fr-app` | In-app window | `http://127.0.0.1:3456` |
+| npm CLI | `fr ui` / `fr serve` | `http://127.0.0.1:3458` | `http://127.0.0.1:3456` |
 | Docker | `docker compose up -d --build` | Shared `http://127.0.0.1:3458` | Shared Nginx endpoint |
 
 Use the [installation page](install/) to choose a distribution. See the [CLI reference](cli/) for terminal commands and [Docker deployment](docker/) for container ports, authentication, persistence, and upgrades.
@@ -77,7 +77,7 @@ In **Agent Config**, choose Codex and confirm Provider ID, Provider Name, model,
 
 ### Grok CLI
 
-Choose Grok CLI and select a default model, then run the copied `ccr-app <profile-name>` command. The command starts a shared temporary gateway service when Fusion Router Desktop is not already serving one; concurrent Grok sessions keep it alive until the last session exits. Fusion Router points Grok model discovery and inference at the local gateway; use `/model` inside Grok to switch Fusion Router models.
+Choose Grok CLI and select a default model, then run the copied `fr-app <profile-name>` command. The command starts a shared temporary gateway service when Fusion Router Desktop is not already serving one; concurrent Grok sessions keep it alive until the last session exits. Fusion Router points Grok model discovery and inference at the local gateway; use `/model` inside Grok to switch Fusion Router models.
 
 ### ZCode
 
