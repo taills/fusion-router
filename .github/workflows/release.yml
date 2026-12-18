@@ -297,3 +297,32 @@ jobs:
         run: |
           npm run build:assets
           npx electron-builder --linux AppImage --publish always
+
+  sync-release-links:
+    name: Sync README release links
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Synchronize release links
+        run: node scripts/sync-release-links.mjs "${GITHUB_REF_NAME#v}"
+      - name: Commit and push documentation updates
+        shell: bash
+        run: |
+          if git diff --quiet; then
+            echo "No release link updates needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md README_zh.md docs wiki
+          git commit -m "docs: sync release links for ${GITHUB_REF_NAME} [skip ci]"
+          git push origin HEAD:main

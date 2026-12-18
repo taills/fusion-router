@@ -137,7 +137,7 @@ Fusion Router 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Gener
 
 ## 快速开始
 
-**v1.0.0** 支持在 Codex 桌面应用中查看当前模型供应商的余额和用量，也可以为 Codex 配置档案指定原生生图和图片编辑所用的供应商与模型。 [发行说明](https://github.com/taills/fusion-router/releases/tag/v1.0.0) · [Codex 配置指南](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/configuration/agents/codex.md)
+**v1.1.0** 将配置目录迁移到 `~/.fusion-router`，并在首次启动的配置供应商页面提供从旧版 Claude Code Router 导入配置的入口。 [发行说明](https://github.com/taills/fusion-router/releases/tag/v1.1.0) · [配置说明](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/zh/configuration/configuration-file.md)
 
 ### 桌面端（推荐）
 
@@ -149,28 +149,28 @@ Fusion Router 支持 OpenAI Chat / Responses、Anthropic Messages、Gemini Gener
    <table width="100%">
      <tr>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0.exe">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.1.0/Fusion-Router_1.1.0.exe">
            <img src="/docs/public/platform-icons/windows.png" width="44" height="44" alt="Windows 图标" />
            <br />
            <strong>Windows</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0.AppImage">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.1.0/Fusion-Router_1.1.0.AppImage">
            <img src="/docs/public/platform-icons/linux.png" width="44" height="44" alt="Linux 图标" />
            <br />
            <strong>Linux</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0-mac-Apple-Silicon-arm64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.1.0/Fusion-Router_1.1.0-mac-Apple-Silicon-arm64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS 图标" />
            <br />
            <strong>macOS (Apple Silicon)</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.0.0/Fusion-Router_1.0.0-mac-Intel-x64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.1.0/Fusion-Router_1.1.0-mac-Intel-x64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS 图标" />
            <br />
            <strong>macOS (Intel)</strong>
