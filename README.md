@@ -137,7 +137,7 @@ Fusion Router supports OpenAI Chat / Responses, Anthropic Messages, Gemini Gener
 
 ## Quick Start
 
-In **v1.2.2**, the CLI command is now `fr` and the desktop launcher is `fr-app` (for example, `fr-app Pi`). [Release notes](https://github.com/taills/fusion-router/releases/tag/v1.2.2) · [CLI guide](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/guides/cli.md)
+In **v1.2.3**, Fusion model groups serve their base model directly and fall back with session stickiness: once a session falls back, it keeps that model until it becomes unavailable again. [Release notes](https://github.com/taills/fusion-router/releases/tag/v1.2.3) · [Fusion guide](https://github.com/taills/fusion-router/blob/main/docs/src/content/docs/en/configuration/fusion.md)
 
 ### Desktop app (recommended)
 
@@ -149,28 +149,28 @@ In **v1.2.2**, the CLI command is now `fr` and the desktop launcher is `fr-app` 
    <table width="100%">
      <tr>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.2/Fusion-Router_1.2.2.exe">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.3/Fusion-Router_1.2.3.exe">
            <img src="/docs/public/platform-icons/windows.png" width="44" height="44" alt="Windows logo" />
            <br />
            <strong>Windows</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.2/Fusion-Router_1.2.2.AppImage">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.3/Fusion-Router_1.2.3.AppImage">
            <img src="/docs/public/platform-icons/linux.png" width="44" height="44" alt="Linux logo" />
            <br />
            <strong>Linux</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.2/Fusion-Router_1.2.2-mac-Apple-Silicon-arm64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.3/Fusion-Router_1.2.3-mac-Apple-Silicon-arm64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Apple Silicon)</strong>
          </a>
        </td>
        <td align="center" width="330">
-         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.2/Fusion-Router_1.2.2-mac-Intel-x64.dmg">
+         <a href="https://github.com/taills/fusion-router/releases/download/v1.2.3/Fusion-Router_1.2.3-mac-Intel-x64.dmg">
            <img src="/docs/public/platform-icons/macos.png" width="44" height="44" alt="macOS logo" />
            <br />
            <strong>macOS (Intel)</strong>

@@ -1,6 +1,6 @@
 {
   "name": "@fusion-router/electron",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "description": "Fusion Router Electron desktop shell.",
   "author": "musistudio",
