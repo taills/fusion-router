@@ -71,3 +71,14 @@ A: 通常是工具链路中某一环没配好。依次检查：
 #### Q: Bot 收不到消息怎么排查？
 
 A: 消息链路中任何一环断开都会表现为收不到消息。依次检查 Bot 开关、消息转发设置、平台 Token、回调配置，以及 Agent 是否是从 Fusion Router 打开的。
+
+### 配置目录迁移
+#### Q: 从 Claude Code Router 升级后，如何导入旧配置？
+A: Fusion Router 现在使用 `~/.fusion-router`（Windows 为 `%APPDATA%/fusion-router`），首次启动时会检测旧目录 `~/.claude-code-router`。在引导流程的「配置供应商」页面顶部会显示 **从 Claude Code Router 导入配置**，选择导入会复制旧目录中的配置数据库、API Key、用量、请求日志、Profile 和脚本等数据；选择跳过则使用全新配置。旧目录不会被删除，导入决定记录在 `~/.fusion-router/.legacy-config-import.json`。
+#### Q: 明明有旧配置，为什么启动时没有看到导入入口？
+A: 是否显示导入入口只看两件事：旧目录存在，且新目录里还没有导入/跳过的决定文件 `.legacy-config-import.json`。即使新目录里已经生成了一个空白的 `config.sqlite`，只要没有决定文件，导入入口仍然会显示。
+#### Q: 导入成功后仍然提示「没有可用模型」，配置里供应商是空的？
+A: 这是 SQLite 的副作用文件导致的。新目录之前启动过、留下过旧的 `config.sqlite-wal` / `config.sqlite-shm`，或者进程里已经打开了旧数据库连接。只覆盖 `config.sqlite` 时，SQLite 会重放旧 WAL，或继续读取已经删除的旧文件句柄，结果又变回空配置。修复方式是在导入前关闭配置数据库连接，并先删除目标目录对应的 `-wal` / `-shm` 文件，再完整复制旧目录的条目。
+#### Q: 修复后重新执行 `npm run dev:electron`，为什么还是旧提示？
+A: 旧 Electron 主进程没有彻底退出。macOS 下关闭窗口后应用可能仍在托盘运行；再次启动会触发单实例锁，只是把旧进程的窗口唤出来，而旧进程仍持有旧的数据库连接和旧的网关错误状态。先完全退出 Fusion Router / 结束旧的 `dev:electron` 进程，再重新启动。如果想重测导入流程，退出应用后删除 `~/.fusion-router`（旧目录不会被删除），再启动即可。
+

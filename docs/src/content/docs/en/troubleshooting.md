@@ -71,3 +71,14 @@ A: Usually one link in the tool chain is not configured. Check in order:
 #### Q: The Bot does not receive messages.
 
 A: Any broken link in the message chain shows up as no messages. Check in order: the Bot switch, message-forwarding settings, platform token, callback configuration, and whether the agent was opened from Fusion Router.
+
+### Configuration directory migration
+#### Q: After upgrading from Claude Code Router, how do I import the old configuration?
+A: Fusion Router now uses `~/.fusion-router` (`%APPDATA%/fusion-router` on Windows) and checks the legacy `~/.claude-code-router` directory on first launch. The **Configure provider** step of onboarding shows **Import configuration from Claude Code Router** at the top. Importing copies the configuration database, API keys, usage data, request logs, profiles, and scripts from the legacy directory; skipping starts with a fresh configuration. The legacy directory is never deleted, and the decision is recorded in `~/.fusion-router/.legacy-config-import.json`.
+#### Q: The legacy configuration exists, but no import entry appears at startup.
+A: Visibility depends on two things only: the legacy directory exists, and no import/skip decision file (`.legacy-config-import.json`) exists in the new directory. Even if an empty `config.sqlite` was already created in the new directory, the import entry still appears as long as no decision has been recorded.
+#### Q: Import succeeded, but startup still says "No available models" and the providers list is empty.
+A: This is caused by SQLite sidecar files. If the new directory was launched before, stale `config.sqlite-wal` / `config.sqlite-shm` files may remain, or the process may already hold an open database connection. Copying only `config.sqlite` lets SQLite replay the old WAL or keeps reading the deleted old file handle, restoring the empty configuration. The fix closes the config database connection before importing, deletes the destination `-wal` / `-shm` files, and copies the legacy entries completely.
+#### Q: After the fix, `npm run dev:electron` still shows the old error.
+A: The old Electron main process was not fully quit. On macOS the app can keep running in the tray after its window closes; launching again hits the single-instance lock and only focuses the old process, which still holds the old database connection and gateway error state. Quit Fusion Router completely or stop the old `dev:electron` process, then start again. To retest the import flow, quit the app, delete `~/.fusion-router` (the legacy directory is untouched), and launch again.
+
