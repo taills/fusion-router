@@ -1107,6 +1107,7 @@ export const appCopy: Record<ResolvedLanguage, AppCopy> = {
       "Node.js script": "Node.js 脚本",
       "Rule type": "规则类型",
       "Node.js route script file": "Node.js 路由脚本文件",
+      "Node.js route script": "Node.js 路由脚本",
       "Prefilter (optional)": "预过滤条件（可选）",
       "Matching requests pass through unchanged and skip later rules.": "匹配的请求保持原样，并跳过后续规则。",
       "Choose file": "选择文件",

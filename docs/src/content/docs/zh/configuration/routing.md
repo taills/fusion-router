@@ -81,7 +81,7 @@ Fusion Router 会自动为第三方或非 GPT 模型适配 Codex 的 `apply_patc
 
 **添加** 或 **保存** 按钮只有在表单有效时才可点击：名称、条件字段、条件值都必须填写；每条改写都必须有 key。`删除` 操作只需要 key；`替换数组元素` 需要同时填写 **匹配值** 和 **值**；其他操作需要填写 **值**。
 
-单个条件无法表达需求时，可把规则类型改成 **Node.js 脚本**。选择本地脚本文件后，脚本可以动态返回目标模型、改写和回退策略。编辑器会在保存前读取并编译文件，并提供 JSON 测试请求，可在不发起真实上游模型请求的情况下试跑。
+单个条件无法表达需求时，可把规则类型改成 **Node.js 脚本**。直接在编辑器中填写脚本内容，脚本可以动态返回目标模型、改写和回退策略。Fusion Router 会把脚本源码保存在配置中，并提供 JSON 测试请求，可在不发起真实上游模型请求的情况下试跑。
 
 ### Node.js 脚本规则
 
@@ -89,16 +89,14 @@ Fusion Router 会自动为第三方或非 GPT 模型适配 Codex 的 `apply_patc
 
 脚本按规则列表顺序执行。返回“不命中”时继续检查下一条规则；返回“命中”时使用脚本给出的路由结果。脚本异常、超时或返回值无效时采用 fail-open：记录路由诊断并继续下一条规则。
 
-#### 创建脚本文件
+#### 编写脚本
 
-1. 新建扩展名为 `.js`、`.mjs` 或 `.cjs` 的本地文件。
-2. 在路由规则编辑器中把 **规则类型** 设为 **Node.js 脚本**。
-3. 选择脚本文件，设置 10–30000 毫秒的超时时间，然后使用 **验证** 或 **测试脚本** 检查结果。
-4. 保存规则。Fusion Router 会在每次执行前重新读取文件，因此后续修改脚本内容不需要重新保存规则。
+1. 在路由规则编辑器中把 **规则类型** 设为 **Node.js 脚本**。
+2. 直接在 **Node.js 路由脚本** 输入框中填写脚本内容。
+3. 设置 10–30000 毫秒的超时时间，然后使用 **验证** 或 **测试脚本** 检查结果。
+4. 保存规则。Fusion Router 会把脚本源码保存在配置中并编译执行，不需要单独维护本地脚本文件。
 
-桌面版文件选择器保存绝对路径。Web UI 不能获得浏览器所选文件的真实路径，需要手动填写 Fusion Router 服务所在机器上的绝对路径、相对路径或 `~/...` 路径；相对路径以 Fusion Router 进程的工作目录为基准。单个脚本文件最大 5 MiB。
-
-脚本文件是一个 **异步函数体**。直接使用已注入的 `input`、`api` 和 `return`；不需要写 `module.exports`、`export default` 或 `import`：
+脚本是一个 **异步函数体**，源码最大 5 MiB。直接使用已注入的 `input`、`api` 和 `return`；不需要写 `module.exports`、`export default` 或 `import`：
 
 ```js
 if (input.body.model !== "供应商/原模型") {
@@ -390,8 +388,8 @@ return {
   "type": "script",
   "script": {
     "apiVersion": 1,
-    "file": "/Users/example/.config/ccr/enterprise-route.js",
     "language": "javascript",
+    "source": "return { model: \"供应商/目标模型\" };",
     "timeoutMs": 2000
   }
 }
@@ -399,7 +397,7 @@ return {
 
 | 限制 | 当前值 |
 | --- | --- |
-| 脚本文件 | 最大 5 MiB |
+| 脚本源码 | 最大 5 MiB |
 | 执行超时 | 10–30000 毫秒，默认 2000 毫秒 |
 | Fetch 请求体 / 响应体 | 256 KiB / 1 MiB |
 | 单次文件读取或写入 | 1 MiB |
@@ -407,11 +405,11 @@ return {
 | 动态 Rewrite | 最多 32 条 |
 | 脚本返回值 | 最大 64 KiB，必须可 JSON 序列化 |
 
-Worker 对堆内存、栈、等待队列和硬超时设有资源限制。同一规则在 60 秒内失败 3 次后会熔断 30 秒；脚本文件内容变化后会重新编译，并按新的脚本版本进行熔断计数。
+Worker 对堆内存、栈、等待队列和硬超时设有资源限制。同一规则在 60 秒内失败 3 次后会熔断 30 秒；脚本源码变化后会重新编译，并按新的脚本版本进行熔断计数。
 
 Worker 隔离在执行层面隔离脚本；脚本仍继承 Fusion Router 进程可访问的网络、文件和环境变量权限，只应运行可信脚本。
 
-旧配置中的内联 `source` 仍可继续运行；为规则选择脚本文件并保存后，会改为上述本地 `file` 结构。旧的 `readPaths`、`permissions` 和脚本规则静态 `rewrites` 不再需要，脚本需要改写请求时直接返回 `model` 或 `rewrites`。
+在 UI 中编辑保存的规则使用内联 `source`。已有引用本地 `file` 的规则仍可继续运行以保持兼容。旧的 `readPaths`、`permissions` 和脚本规则静态 `rewrites` 不再需要，脚本需要改写请求时直接返回 `model` 或 `rewrites`。
 
 ### 条件
 
@@ -529,7 +527,7 @@ Header 名不区分大小写。Body 字段按点号路径读取，数字片段�
 
 ### 可选：Jev 语义路由示例
 
-仓库的 [`examples/routing/jev.js`](https://github.com/taills/fusion-router/blob/main/examples/routing/jev.js) 可直接作为 Node.js 脚本规则加载。它使用 [TypeSafe HTTP API](https://docs.typesafe.ai/api) 的 [Choice](https://docs.typesafe.ai/primitives/choice) 在两个已配置模型之间选择；也可连接实现相同接口的本地服务。
+仓库的 [`examples/routing/jev.js`](https://github.com/taills/fusion-router/blob/main/examples/routing/jev.js) 内容可直接复制到 Node.js 脚本规则中。它使用 [TypeSafe HTTP API](https://docs.typesafe.ai/api) 的 [Choice](https://docs.typesafe.ai/primitives/choice) 在两个已配置模型之间选择；也可连接实现相同接口的本地服务。
 
 1. 在 Fusion Router 的启动环境中设置 `CCR_JEV_ROUTING_ENABLED=1`、`CCR_JEV_FAST_MODEL=供应商/快速模型`、`CCR_JEV_REASONING_MODEL=供应商/推理模型` 和 `TYPESAFE_API_KEY`。桌面应用需从能继承这些环境变量的启动环境运行。
 2. 添加 Node.js 脚本规则并选择该文件。建议先使用 1500 ms 总超时进行测试，把规则放在处理 `auto` 的静态回退规则之前。

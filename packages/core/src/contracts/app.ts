@@ -746,7 +746,7 @@ export type RouterRuleScript = {
   apiVersion: typeof ROUTER_SCRIPT_API_VERSION;
   file?: string;
   language: "javascript";
-  /** Legacy inline source. New rules persist `file` instead. */
+  /** Inline script source. New rules persist source; `file` remains supported for compatibility. */
   source?: string;
   timeoutMs: number;
 };

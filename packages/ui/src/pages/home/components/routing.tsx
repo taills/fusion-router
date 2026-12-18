@@ -5,11 +5,11 @@ import {
   CardHeader, Check, CircleAlert, clampNumber, cn, createRouteModelOptions, createRoutingRewriteDraftRow,
   Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle,
   disclosureSpringTransition, Field, formatRouterRuleCondition, formatRouterRuleTarget, GatewayProviderConfig, Input,
-  AppI18nContext, appCopy, ExternalLink, FolderOpen, motion, normalizeRouteScriptSampleRequest, normalizeRouterFallbackConfig, Pencil, Plus, Route, RouterFallbackConfig,
+  AppI18nContext, appCopy, ExternalLink, motion, normalizeRouteScriptSampleRequest, normalizeRouterFallbackConfig, Pencil, Plus, Route, RouterFallbackConfig,
   RouterFallbackMode, routerConditionSourceOptions, routerFallbackModeOptions, RouterRule, routerRewriteOperationOptions, routerRuleOperatorOptions,
   routerRuleTypeOptions,
   RouteTargetControl, routingRuleRowMatchesQuery, Search, SelectControl, Toggle, translateOptions,
-  Textarea, Trash2, uniqueStrings, useAppText, useContext, useMemo, useRef, useState, X
+  Textarea, Trash2, uniqueStrings, useAppText, useContext, useMemo, useState, X
 } from "../shared/index";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
@@ -404,7 +404,6 @@ export function AddRoutingRuleDialog({
   );
   const [scriptBusy, setScriptBusy] = useState<"submit" | "test" | "validate">();
   const [scriptMessage, setScriptMessage] = useState<{ ok: boolean; text: string }>();
-  const scriptFileInputRef = useRef<HTMLInputElement>(null);
   const [scriptSample, setScriptSample] = useState(`{
   "headers": {
     "x-tenant-id": "demo"
@@ -436,21 +435,10 @@ export function AddRoutingRuleDialog({
   function scriptFromDraft(): RouterRuleScript {
     return {
       apiVersion: ROUTER_SCRIPT_API_VERSION,
-      file: draft.scriptFile.trim(),
       language: "javascript",
+      source: draft.scriptSource,
       timeoutMs: Number(draft.scriptTimeoutMs)
     };
-  }
-
-  function selectScriptFile(file: File | undefined) {
-    if (!file) return;
-    const filePath = window.ccr?.getFilePath?.(file);
-    if (!filePath) {
-      setScriptMessage({ ok: false, text: t("Selecting a local script file requires Fusion Router Desktop. Enter the server-local path manually when using the web UI.") });
-      return;
-    }
-    onChange({ scriptFile: filePath });
-    setScriptMessage(undefined);
   }
 
   async function validateScript(action: "submit" | "validate" = "validate"): Promise<boolean> {
@@ -561,7 +549,7 @@ export function AddRoutingRuleDialog({
                 <div className="sm:col-span-2 min-w-0 space-y-1">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                      {t("Node.js route script file")}
+                      {t("Node.js route script")}
                     </span>
                     <a
                       className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
@@ -577,29 +565,14 @@ export function AddRoutingRuleDialog({
                       <ExternalLink className="h-3 w-3" />
                     </a>
                   </div>
-                  <div className="flex min-w-0 gap-2">
-                    <Input
-                      aria-label={t("Node.js route script file")}
-                      className="min-w-0 flex-1 font-mono text-[12px]"
-                      onChange={(event) => onChange({ scriptFile: event.target.value })}
-                      placeholder="/path/to/route-script.js"
-                      value={draft.scriptFile}
-                    />
-                    <Button onClick={() => scriptFileInputRef.current?.click()} type="button" variant="outline">
-                      <FolderOpen className="h-4 w-4" />
-                      {t("Choose file")}
-                    </Button>
-                    <input
-                      accept=".js,.mjs,.cjs,text/javascript,application/javascript"
-                      className="hidden"
-                      onChange={(event) => {
-                        selectScriptFile(event.target.files?.[0]);
-                        event.currentTarget.value = "";
-                      }}
-                      ref={scriptFileInputRef}
-                      type="file"
-                    />
-                  </div>
+                  <Textarea
+                    aria-label={t("Node.js route script")}
+                    className="min-h-56 resize-y font-mono text-[12px]"
+                    onChange={(event) => onChange({ scriptSource: event.target.value })}
+                    placeholder={'// input and api are injected; return null, true, or a routing result.\nreturn null;'}
+                    spellCheck={false}
+                    value={draft.scriptSource}
+                  />
                 </div>
                 <Field label={t("Timeout (ms)")}>
                   <Input

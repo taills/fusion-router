@@ -37,21 +37,15 @@ test("global routing rows omit Claude Code and Codex built-in profile routes", (
   assert.deepEqual(buildRoutingRuleRows(config), []);
 });
 
-test("routing UI preserves the Node.js script file and timeout", () => {
+test("routing UI preserves inline Node.js script source and timeout", () => {
   const rules = normalizeRouterRules([{
     enabled: true,
     id: "node-script",
     name: "Node script",
     script: {
       apiVersion: 1,
-      file: "/tmp/route-script.js",
       language: "javascript",
-      permissions: {
-        environment: ["ROUTER_TOKEN"],
-        filesystem: { read: ["~/.config/router"], write: ["~/.cache/router"] },
-        network: ["https://api.example.com/v1"]
-      },
-      readPaths: ["request.body.metadata"],
+      source: "return { model: 'Provider/alpha' };",
       timeoutMs: 3500
     },
     type: "script"
@@ -60,13 +54,13 @@ test("routing UI preserves the Node.js script file and timeout", () => {
   assert.equal(rules?.[0]?.type, "script");
   const draft = createRoutingRuleDraftFromRule(rules![0]);
   assert.equal(draft.type, "script");
-  assert.equal(draft.scriptFile, "/tmp/route-script.js");
+  assert.equal(draft.scriptSource, "return { model: 'Provider/alpha' };");
   assert.equal(draft.scriptTimeoutMs, "3500");
   assert.deepEqual(draft.rewrites, []);
   assert.deepEqual(rules?.[0]?.script, {
     apiVersion: 1,
-    file: "/tmp/route-script.js",
     language: "javascript",
+    source: "return { model: 'Provider/alpha' };",
     timeoutMs: 3500
   });
 });
@@ -75,7 +69,7 @@ test("script routing drafts do not depend on request rewrite rows", () => {
   const draft = createRoutingRuleDraft();
   draft.name = "Script";
   draft.type = "script";
-  draft.scriptFile = "/tmp/route-script.js";
+  draft.scriptSource = "return null;";
   draft.rewrites = [];
   assert.equal(isRoutingRuleDraftSubmittable(draft), true);
 
@@ -116,7 +110,7 @@ test("route script test JSON accepts request headers and body together", () => {
  test("#1868 UI edits preserve a script prefilter and empty pass-through rewrites", () => {
   const condition = { left: "request.body.model", operator: "starts-with" as const, right: "lane/" };
   const script = { enabled: true, id: "filtered", name: "Filtered", type: "script" as const, condition,
-    script: { apiVersion: 1 as const, language: "javascript" as const, file: "/tmp/route.js", timeoutMs: 2000 } };
+    script: { apiVersion: 1 as const, language: "javascript" as const, source: "return null;", timeoutMs: 2000 } };
   const draft = createRoutingRuleDraftFromRule(script);
   assert.equal(isRoutingRuleDraftSubmittable(draft), true);
   assert.deepEqual(routingRuleFromDraft(draft, [], script).condition, condition);

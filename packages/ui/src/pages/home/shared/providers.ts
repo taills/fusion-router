@@ -314,7 +314,7 @@ export function createRoutingRuleDraft(config?: AppConfig): AddRoutingRuleDraft 
     rewriteKey: rewrite.key,
     rewriteValue: rewrite.value,
     rewrites: [rewrite],
-    scriptFile: "",
+    scriptSource: "",
     scriptTimeoutMs: "2000",
     target: "",
     threshold: "200000",
@@ -340,7 +340,7 @@ export function createRoutingRuleDraftFromRule(rule: RouterRule, config?: AppCon
     rewriteKey: firstRewrite.key,
     rewriteValue: firstRewrite.value,
     rewrites: rule.type === "script" ? [] : rewrites,
-    scriptFile: rule.script?.file ?? "",
+    scriptSource: rule.script?.source ?? "",
     scriptTimeoutMs: String(rule.script?.timeoutMs ?? 2000),
     target: rule.target ?? "",
     threshold: String(rule.threshold ?? 200000),
@@ -402,7 +402,7 @@ export function isRoutingRuleDraftSubmittable(draft: AddRoutingRuleDraft): boole
   if (!draft.name.trim()) return false;
   if (draft.type === "script") {
     const timeoutMs = Number(draft.scriptTimeoutMs);
-    return Boolean(draft.scriptFile.trim()) &&
+    return Boolean(draft.scriptSource.trim()) &&
       Number.isInteger(timeoutMs) &&
       timeoutMs >= 10 &&
       timeoutMs <= ROUTER_SCRIPT_MAX_TIMEOUT_MS &&
@@ -444,8 +444,8 @@ export function routingRuleFromDraft(
         } } : {}),
         script: {
           apiVersion: ROUTER_SCRIPT_API_VERSION,
-          file: draft.scriptFile.trim(),
           language: "javascript" as const,
+          source: draft.scriptSource,
           timeoutMs: Number(draft.scriptTimeoutMs)
         },
         type: "script"
