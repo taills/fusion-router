@@ -2,6 +2,7 @@ import type { ApiKeyConfig, AppConfig, ProfileConfig } from "@ccr/core/contracts
 import { resolveClaudeAppGatewayRouteModel } from "@ccr/core/agents/claude-app/gateway-routes";
 import { profileApiKeyId } from "@ccr/core/profiles/api-key";
 import { modelRegistryForConfig, normalizeRouteSelector } from "@ccr/core/routing/model-registry";
+import { isVirtualModelGroupMember } from "@ccr/core/routing/virtual-model-group";
 
 export type ProfileModelAllowlistConfig = Pick<AppConfig, "Providers" | "profile" | "virtualModelProfiles">;
 export type ModelAllowlistResolutionConfig = Pick<AppConfig, "Providers" | "virtualModelProfiles"> & Partial<Pick<AppConfig, "profile">>;
@@ -187,4 +188,33 @@ function uniqueModels(models: string[]): string[] {
     result.push(normalized);
   }
   return result;
+}
+
+/**
+ * Authorizes the model a request was routed to.
+ *
+ * A Fusion virtual model group resolves to its base model, so the routed model
+ * is authorized when either it is allowed directly, or the requested virtual
+ * alias is allowed and the routed model belongs to that group.
+ */
+export function isRoutedModelAllowedForProfile(
+  config: ModelAllowlistResolutionConfig,
+  profile: ProfileConfig | undefined,
+  modelBeforeRouting: string | undefined,
+  effectiveModel: string | undefined
+): boolean {
+  const modelToAuthorize = effectiveModel ?? modelBeforeRouting;
+  if (!modelToAuthorize) {
+    return true;
+  }
+  if (isModelAllowedForProfile(config, profile, modelToAuthorize)) {
+    return true;
+  }
+  if (!modelBeforeRouting || !effectiveModel || modelBeforeRouting === effectiveModel) {
+    return false;
+  }
+  if (!isModelAllowedForProfile(config, profile, modelBeforeRouting)) {
+    return false;
+  }
+  return isVirtualModelGroupMember(config, modelBeforeRouting, effectiveModel);
 }

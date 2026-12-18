@@ -76,7 +76,7 @@ import type {
   GatewayPluginRequestTransformContext,
   GatewayPluginRequestTransformInput as CcrGatewayPluginRequestTransformInput
 } from "@ccr/core/plugins/service";
-import { isModelAllowedForProfile, profileForApiKey } from "@ccr/core/profiles/model-allowlist";
+import { isModelAllowedForProfile, isRoutedModelAllowedForProfile, profileForApiKey } from "@ccr/core/profiles/model-allowlist";
 import { profileApiKeyId } from "@ccr/core/profiles/api-key";
 import { adaptRouteRequestBody, restoreRouteRequestBody } from "@ccr/core/routing/protocol-adapter";
 import { requestProtocolForPath, shouldApplyGatewayRouting } from "@ccr/core/routing/protocol-endpoints";
@@ -1188,7 +1188,7 @@ function profileDeniedModel(
   effectiveModel: string | undefined
 ): string | undefined {
   const modelToAuthorize = effectiveModel ?? modelBeforeRouting;
-  return modelToAuthorize && !isModelAllowedForProfile(config, profile, modelToAuthorize)
+  return modelToAuthorize && !isRoutedModelAllowedForProfile(config, profile, modelBeforeRouting, effectiveModel)
     ? modelToAuthorize
     : undefined;
 }

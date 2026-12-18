@@ -338,7 +338,15 @@ async function resolveConfiguredRouteDecision(
     explicitModel,
     (model) => compiled.modelRegistry.isConfigured(model)
   );
-  const resolvedExplicitModel = compiled.modelRegistry.resolve(explicitModel)
+  // A pure model group adds nothing beyond its base model and fallback chain,
+  // so serve the base model directly instead of the core virtual-model runtime.
+  // The core runtime relays virtual-model streams through OpenAI-shaped
+  // converters and drops content when the upstream speaks another protocol.
+  const pureGroupBaseModel = virtualModelGroup?.pureModelGroup && virtualModelGroup.baseModel
+    ? compiled.modelRegistry.resolve(virtualModelGroup.baseModel)
+    : undefined;
+  const resolvedExplicitModel = pureGroupBaseModel
+    ?? compiled.modelRegistry.resolve(explicitModel)
     ?? (virtualModelGroup ? compiled.modelRegistry.resolve(virtualModelGroup.model) : undefined)
     ?? compiled.modelRegistry.resolve(
       explicitModel
@@ -347,7 +355,7 @@ async function resolveConfiguredRouteDecision(
     );
   const explicitDecision: ConfiguredRouteDecision | undefined = resolvedExplicitModel
     ? {
-        fallback: virtualModelGroup
+        fallback: virtualModelGroup && virtualModelGroup.fallbackModels.length > 0
           ? { mode: "model-chain", models: virtualModelGroup.fallbackModels, retryCount: 0 }
           : defaultFallback,
         model: resolvedExplicitModel,

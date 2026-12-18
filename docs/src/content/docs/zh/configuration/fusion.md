@@ -35,6 +35,7 @@ Fusion 的价值在于保留基础模型的手感，同时补齐它缺少的能�
 - 在 Fusion 弹窗的 **Base model** 下方配置有序的 **Fallback models**，保存到 `baseModel.fallbackModels`。
 - 可以清空全部工具，只创建纯模型组（`tools: []`），不再强制要求挂载视觉/搜索/MCP 工具。
 - 模型列表中显示为 `Fusion/<别名>`；当请求的虚拟模型失败（网络错误、4xx/5xx）时，按 `fallbackModels` 顺序执行 `model-chain` 回退。
+- 纯模型组（无工具、无附加指令、无 Fusion 能力元数据）由 Fusion Router 直接路由到基础模型，并保留别名作为对外模型名与回退链；只有带工具或指令的 Fusion 模型才进入虚拟模型运行时。
 - 配置示例：
 
 ```json

@@ -56,7 +56,8 @@ import { terminalErrorFrame } from "@ccr/core/gateway/request/sse-terminal";
 import { requestProtocolForPath, shouldApplyGatewayRouting } from "@ccr/core/routing/protocol-endpoints";
 import { modelRegistryForConfig } from "@ccr/core/routing/model-registry";
 import { createClaudeCodeWebSearchContinuationContext, createHostedWebSearchProtocolContext, hostedWebSearchProtocolResponseStream, hostedWebSearchUnavailableMessage, prepareClaudeCodeWebSearchContinuationRequestBody, prepareHostedWebSearchProtocolRequestBody, selectClaudeCodeWebSearchContinuationRecords, selectHostedWebSearchProtocolRecords } from "@ccr/core/gateway/features/hosted-web-search/index";
-import { isModelAllowedForProfile, profileForApiKey } from "@ccr/core/profiles/model-allowlist";
+import { isModelAllowedForProfile, isRoutedModelAllowedForProfile, profileForApiKey } from "@ccr/core/profiles/model-allowlist";
+import { isVirtualModelGroupMember } from "@ccr/core/routing/virtual-model-group";
 import { pluginService } from "@ccr/core/plugins/service";
 import { finalizeOpenRouterDiscountProviderRouterSelection } from "@ccr/core/plugins/built-ins/openrouter-discount-provider-router";
 import {
@@ -476,7 +477,7 @@ export class GatewayRequestPipeline {
         });
       }
 
-      routeFallback = profileAllowedRouteFallback(activeConfig, authenticatedProfile, routeFallback);
+      routeFallback = profileAllowedRouteFallback(activeConfig, authenticatedProfile, routeFallback, modelBeforeRouting);
       const effectiveModel = routedModel ?? requestLogRequestedModel(bodyToForward ?? requestBody, path);
       const deniedModel = profileDeniedModel(activeConfig, authenticatedProfile, modelBeforeRouting, effectiveModel);
       if (deniedModel) {
@@ -1470,7 +1471,7 @@ function profileDeniedModel(
   effectiveModel: string | undefined
 ): string | undefined {
   const modelToAuthorize = effectiveModel ?? modelBeforeRouting;
-  return modelToAuthorize && !isModelAllowedForProfile(config, profile, modelToAuthorize)
+  return modelToAuthorize && !isRoutedModelAllowedForProfile(config, profile, modelBeforeRouting, effectiveModel)
     ? modelToAuthorize
     : undefined;
 }
@@ -1478,13 +1479,17 @@ function profileDeniedModel(
 function profileAllowedRouteFallback(
   config: AppConfig,
   profile: ProfileConfig | undefined,
-  fallback: RouterFallbackConfig
+  fallback: RouterFallbackConfig,
+  requestedModel?: string
 ): RouterFallbackConfig {
   if (fallback.mode !== "model-chain") {
     return fallback;
   }
   const models = fallback.models.filter((model) =>
-    isModelAllowedForProfile(config, profile, model)
+    isModelAllowedForProfile(config, profile, model) ||
+    (requestedModel !== undefined &&
+      isModelAllowedForProfile(config, profile, requestedModel) &&
+      isVirtualModelGroupMember(config, requestedModel, model))
   );
   return models.length === fallback.models.length
     ? fallback

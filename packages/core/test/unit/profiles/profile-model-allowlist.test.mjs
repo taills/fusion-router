@@ -5,6 +5,7 @@ import { createClaudeCliBootstrapResponse, createGatewayModelsResponse } from "@
 import {
   filterModelIdsForProfile,
   isModelAllowedForProfile,
+  isRoutedModelAllowedForProfile,
   profileAllowedModels,
   profileForApiKey
 } from "@ccr/core/profiles/model-allowlist.ts";
@@ -192,4 +193,26 @@ test("Claude CLI bootstrap options are filtered by profile allowlist", () => {
 
   const response = createClaudeCliBootstrapResponse(config, apiKey);
   assert.equal(response.additional_model_options.length, 1);
+});
+
+
+test("routed model authorization accepts the base model of an allowed Fusion model group", () => {
+  const config = testConfig({ availableModels: ["Fusion/group"] });
+  config.virtualModelProfiles = [{
+    id: "group",
+    key: "group",
+    displayName: "group",
+    enabled: true,
+    baseModel: { fallbackModels: ["Provider/beta"], fixedModel: "Provider/alpha", mode: "fixed" },
+    match: { exactAliases: ["group"], prefixes: [], suffixes: [] },
+    materialization: { enabled: true, includeInGatewayModels: true },
+    execution: { clientToolsPolicy: "allow", mode: "tool_loop", streamMode: "optimistic" },
+    tools: []
+  }];
+  const profile = config.profile.profiles[0];
+
+  assert.equal(isRoutedModelAllowedForProfile(config, profile, "Fusion/group", "Provider/alpha"), true);
+  assert.equal(isRoutedModelAllowedForProfile(config, profile, "Fusion/group", "Provider/beta"), true);
+  assert.equal(isRoutedModelAllowedForProfile(config, profile, "Fusion/group", "Other/gamma"), false);
+  assert.equal(isRoutedModelAllowedForProfile(config, profile, "Provider/beta", "Provider/beta"), false);
 });

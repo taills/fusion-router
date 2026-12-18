@@ -8,7 +8,7 @@ import {
   decodeCcrRouteFallbackHeader
 } from "@ccr/core/gateway/core-runtime/router-plugin-contract.ts";
 
-test("Fusion virtual model group resolves ordered configured fallback models", async () => {
+test("pure Fusion virtual model group serves its base model with ordered fallback models", async () => {
   const config = createDefaultAppConfig();
   config.Providers = [
     { models: ["primary", "backup-one", "backup-two", "unused"], name: "Primary", type: "openai_chat_completions" }
@@ -39,12 +39,46 @@ test("Fusion virtual model group resolves ordered configured fallback models", a
     });
 
     assert.ok(transformed);
-    assert.equal(transformed.requestBody.model, "Fusion/opus-group");
-    assert.equal(transformed.headers[ccrRoutedModelHeader], "Fusion/opus-group");
+    assert.equal(transformed.requestBody.model, "Primary/primary");
+    assert.equal(transformed.headers[ccrRoutedModelHeader], "Primary/primary");
     assert.deepEqual(decodeCcrRouteFallbackHeader(transformed.headers[ccrRouteFallbackHeader]), {
       mode: "model-chain",
       models: ["Primary/backup-one", "Primary/backup-two"],
       retryCount: 0
     });
   }
+});
+
+
+test("Fusion virtual model group with virtual tools keeps the virtual model runtime", async () => {
+  const config = createDefaultAppConfig();
+  config.Providers = [
+    { models: ["primary", "backup-one"], name: "Primary", type: "openai_chat_completions" }
+  ];
+  config.virtualModelProfiles = [{
+    id: "tooled-group",
+    key: "tooled-group",
+    displayName: "tooled-group",
+    enabled: true,
+    baseModel: {
+      fallbackModels: ["Primary/backup-one"],
+      fixedModel: "Primary/primary",
+      mode: "fixed"
+    },
+    match: { exactAliases: ["tooled-group"], prefixes: [], suffixes: [] },
+    materialization: { enabled: true, includeInGatewayModels: true },
+    execution: { clientToolsPolicy: "allow", mode: "tool_loop", streamMode: "optimistic" },
+    tools: [{ name: "vision_understand", visibility: "internal" }]
+  }];
+
+  const plugin = await createGatewayPlugin({ plugin: { config: { appConfig: config } } });
+  const transformed = await plugin.requestTransforms[0].transform({
+    request: { headers: {}, method: "POST", url: "/v1/chat/completions" },
+    requestBody: { messages: [{ role: "user", content: "hello" }], model: "Fusion/tooled-group" },
+    route: { method: "POST", url: "/v1/chat/completions" }
+  });
+
+  assert.ok(transformed);
+  assert.equal(transformed.requestBody.model, "Fusion/tooled-group");
+  assert.equal(transformed.headers[ccrRoutedModelHeader], "Fusion/tooled-group");
 });
