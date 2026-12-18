@@ -125,6 +125,8 @@ contextBridge.exposeInMainWorld("ccr", {
   getGatewayStatus: () => invoke(IPC_CHANNELS.appGetGatewayStatus) as Promise<GatewayStatus>,
   getLocalAgentProviderCandidates: () => invoke(IPC_CHANNELS.appGetLocalAgentProviderCandidates) as Promise<LocalAgentProviderCandidate[]>,
   getOnboardingFinished: () => invoke(IPC_CHANNELS.appGetOnboardingFinished) as Promise<boolean>,
+  getLegacyConfigImportStatus: () => invoke(IPC_CHANNELS.appGetLegacyConfigImportStatus) as Promise<import("@ccr/core/contracts/app").LegacyConfigImportStatus>,
+  completeLegacyConfigImport: (choice: import("@ccr/core/contracts/app").LegacyConfigImportChoice) => invoke(IPC_CHANNELS.appCompleteLegacyConfigImport, choice) as Promise<import("@ccr/core/contracts/app").LegacyConfigImportResult>,
   getPendingProviderDeepLinks: () => invoke(IPC_CHANNELS.appGetPendingProviderDeepLinks) as Promise<ProviderDeepLinkRequest[]>,
   getProfileOpenCommand: (request: ProfileOpenRequest) => invoke(IPC_CHANNELS.appGetProfileOpenCommand, request) as Promise<ProfileOpenCommandResult>,
   getProfileRuntimeStatus: () => invoke(IPC_CHANNELS.appGetProfileRuntimeStatus) as Promise<ProfileRuntimeStatus>,

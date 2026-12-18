@@ -3966,7 +3966,7 @@ function defaultCodexConfigFile(agent: ProfileConfig["agent"]): string {
         : agent === "pi"
           ? "~/.pi/agent"
           : agent === CLAUDE_DESIGN_PLUGIN_ID
-            ? "~/.claude-code-router/claude-design"
+            ? "~/.fusion-router/claude-design"
             : "~/.codex/config.toml";
 }
 

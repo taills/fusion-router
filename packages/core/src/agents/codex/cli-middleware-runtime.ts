@@ -80,11 +80,13 @@ function resolveConfigDir() {
   }
   if (process.platform === "win32") {
     const appData = process.env.APPDATA || process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData", "Roaming");
-    const current = path.join(appData, "claude-code-router");
-    const legacy = path.join(appData, "Fusion Router");
+    const current = path.join(appData, "fusion-router");
+    const legacy = path.join(appData, "claude-code-router");
     return fs.existsSync(current) || !fs.existsSync(legacy) ? current : legacy;
   }
-  return path.join(os.homedir(), ".claude-code-router");
+  const current = path.join(os.homedir(), ".fusion-router");
+  const legacy = path.join(os.homedir(), ".claude-code-router");
+  return fs.existsSync(current) || !fs.existsSync(legacy) ? current : legacy;
 }
 
 function botBridge() {
@@ -6896,9 +6898,14 @@ function claudeConfigSourceDirs(template, order) {
 
 function inferBaseClaudeConfigDirFromSession(value) {
   const text = String(value || "");
-  const marker = path.sep + ".claude-code-router" + path.sep;
-  const index = text.indexOf(marker);
-  return index > 0 ? text.slice(0, index) : "";
+  const markers = [path.sep + ".fusion-router" + path.sep, path.sep + ".claude-code-router" + path.sep];
+  for (const marker of markers) {
+    const index = text.indexOf(marker);
+    if (index > 0) {
+      return text.slice(0, index);
+    }
+  }
+  return "";
 }
 
 function uniqueExistingDirs(values) {

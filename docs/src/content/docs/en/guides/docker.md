@@ -158,7 +158,7 @@ The reverse proxy should forward all paths to the Fusion Router Nginx and must:
 The entrypoint sets `HOME=/data`; the actual data lives at:
 
 ```text
-/data/.claude-code-router/
+/data/.fusion-router/
 ├── config.sqlite
 ├── gateway.config.json
 ├── app-data/

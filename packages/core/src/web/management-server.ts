@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import packageJson from "../../package.json";
 import { loadOnboardingFinished, markOnboardingFinished } from "@ccr/core/config/onboarding-state";
+import { completeLegacyConfigImport, getLegacyConfigImportStatus, onLegacyConfigImportCompleted } from "@ccr/core/config/legacy-config-migration";
 import { scanBotHandoffBluetoothTargets, scanBotHandoffWifiTargets } from "@ccr/core/agents/bot-gateway/handoff-scan-service";
 import { cancelBotGatewayQrLogin, startBotGatewayQrLogin, waitBotGatewayQrLogin } from "@ccr/core/agents/bot-gateway/qr-login-service";
 import { syncClaudeAppGatewayConfig, restoreClaudeAppGatewayConfig } from "@ccr/core/agents/claude-app/gateway-service";
@@ -176,13 +177,29 @@ export async function startWebManagementServer(options: WebManagementServerOptio
   // Tracked so close() cannot tear services down underneath a start that is
   // still in flight when the caller shuts down immediately after onListening.
   let backgroundStart: Promise<void> | undefined;
-  if (options.startGateway !== false) {
-    if (options.onListening) {
+  let migrationUnsubscribe: (() => void) | undefined;
+  const startServicesOnce = (): Promise<void> | undefined => {
+    if (options.startGateway === false) {
+      return undefined;
+    }
+    if (!backgroundStart) {
       backgroundStart = startConfiguredServices("web startup").catch((error) => {
         console.error(`[web] Failed to start configured services: ${formatError(error)}`);
       });
+    }
+    return backgroundStart;
+  };
+  if (options.startGateway !== false) {
+    if (getLegacyConfigImportStatus().needed) {
+      migrationUnsubscribe = onLegacyConfigImportCompleted(async () => {
+        migrationUnsubscribe?.();
+        migrationUnsubscribe = undefined;
+        await startServicesOnce();
+      });
+    } else if (options.onListening) {
+      void startServicesOnce();
     } else {
-      await startConfiguredServices("web startup");
+      await startServicesOnce();
     }
   }
   if (options.open) {
@@ -193,6 +210,8 @@ export async function startWebManagementServer(options: WebManagementServerOptio
 
   return {
     close: async () => {
+      migrationUnsubscribe?.();
+      migrationUnsubscribe = undefined;
       await closeServer(server);
       await backgroundStart;
       await stopConfiguredServices();
@@ -377,6 +396,8 @@ const rpcHandlers: Record<string, RpcHandler> = {
   }),
   getLocalAgentProviderCandidates: () => getLocalAgentProviderCandidates(),
   getOnboardingFinished: () => loadOnboardingFinished(),
+  getLegacyConfigImportStatus: () => getLegacyConfigImportStatus(),
+  completeLegacyConfigImport: (choice) => completeLegacyConfigImport(choice),
   getPluginMarketplace,
   getProfileOpenCommand: async (request) => getProfileOpenCommand(await loadAppConfig(), request as ProfileOpenRequest),
   getProfileRuntimeStatus: () => getProfileRuntimeStatus(),

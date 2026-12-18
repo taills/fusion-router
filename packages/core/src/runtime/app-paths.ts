@@ -2,7 +2,8 @@ import os from "node:os";
 import path from "node:path";
 
 export const APP_NAME = "Fusion Router";
-export const APP_STORAGE_NAME = "claude-code-router";
+export const APP_STORAGE_NAME = "fusion-router";
+export const LEGACY_APP_STORAGE_NAME = "claude-code-router";
 
 const homeDirEnv = "CCR_INTERNAL_HOME_DIR";
 const appDataDirEnv = "CCR_INTERNAL_APP_DATA_DIR";

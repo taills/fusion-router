@@ -9,6 +9,8 @@ export const IPC_CHANNELS = {
   appGetAgentTracePayload: "ccr:app:get-agent-trace-payload",
   appGetGatewayStatus: "ccr:app:get-gateway-status",
   appGetInfo: "ccr:app:get-info",
+  appGetLegacyConfigImportStatus: "ccr:app:get-legacy-config-import-status",
+  appCompleteLegacyConfigImport: "ccr:app:complete-legacy-config-import",
   appGetOnboardingFinished: "ccr:app:get-onboarding-finished",
   appGetPendingProviderDeepLinks: "ccr:app:get-pending-provider-deep-links",
   appGetProfileOpenCommand: "ccr:app:get-profile-open-command",

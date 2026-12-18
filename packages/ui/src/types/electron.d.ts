@@ -114,6 +114,8 @@ declare global {
       getGatewayStatus: () => Promise<GatewayStatus>;
       getLocalAgentProviderCandidates: () => Promise<LocalAgentProviderCandidate[]>;
       getOnboardingFinished: () => Promise<boolean>;
+      getLegacyConfigImportStatus?: () => Promise<import("@ccr/core/contracts/app").LegacyConfigImportStatus>;
+      completeLegacyConfigImport?: (choice: import("@ccr/core/contracts/app").LegacyConfigImportChoice) => Promise<import("@ccr/core/contracts/app").LegacyConfigImportResult>;
       getPendingProviderDeepLinks: () => Promise<ProviderDeepLinkRequest[]>;
       getProfileOpenCommand: (request: ProfileOpenRequest) => Promise<ProfileOpenCommandResult>;
       getProfileRuntimeStatus: () => Promise<ProfileRuntimeStatus>;

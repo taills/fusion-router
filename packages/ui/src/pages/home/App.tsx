@@ -39,7 +39,8 @@ import { renameProviderReferences } from "./shared/provider-references";
 import {
   AppDialogStack, ConfigUnavailableLayout, FeedbackStack, LightToast, MainLayout, OnboardingLayout, PersistenceFeedback, shouldCheckForUpdateOnOpen
 } from "./components/index";
-import { hasAvailableGatewayModels } from "@ccr/core/contracts/app";
+import { hasAvailableGatewayModels, type LegacyConfigImportResult, type LegacyConfigImportStatus } from "@ccr/core/contracts/app";
+import { LegacyConfigImportWizard } from "./components/legacy-config-import-wizard";
 
 type ProfileOpenDialogState = {
   busy?: "" | "cli" | "app";
@@ -192,6 +193,8 @@ function App() {
   const [activeView, setActiveView] = useState<ViewId>("onboarding");
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId>(() => getDefaultOnboardingStep(fallbackConfig));
   const [onboardingFinished, setOnboardingFinished] = useState(() => !window.ccr);
+  const [legacyImportStatus, setLegacyImportStatus] = useState<LegacyConfigImportStatus | undefined>();
+  const [legacyImportChecked, setLegacyImportChecked] = useState(() => !window.ccr);
   const [onboardingProfileConfirmed, setOnboardingProfileConfirmed] = useState(() => !window.ccr);
   const [appInfo, setAppInfo] = useState<AppInfo>(fallbackInfo);
   const [draftConfig, setDraftConfig] = useState<AppConfig>(fallbackConfig);
@@ -348,7 +351,38 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!window.ccr) {
+    if (!window.ccr || legacyImportChecked) {
+      return;
+    }
+    const api = window.ccr;
+    if (typeof api.getLegacyConfigImportStatus !== "function") {
+      setLegacyImportChecked(true);
+      return;
+    }
+    let disposed = false;
+    void api.getLegacyConfigImportStatus()
+      .then((status) => {
+        if (disposed) {
+          return;
+        }
+        if (status?.needed) {
+          setLegacyImportStatus(status);
+        } else {
+          setLegacyImportChecked(true);
+        }
+      })
+      .catch(() => {
+        if (!disposed) {
+          setLegacyImportChecked(true);
+        }
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [legacyImportChecked]);
+
+  useEffect(() => {
+    if (!window.ccr || !legacyImportChecked) {
       return;
     }
 
@@ -419,7 +453,7 @@ function App() {
       unsubscribeOpenSettings();
       unsubscribeOpenUpdate();
     };
-  }, []);
+  }, [legacyImportChecked]);
 
   useEffect(() => {
     if (!appInfo.chatgptAppPath && !appInfo.opencodeAppPath && !appInfo.workbuddyAppPath) {
@@ -3258,6 +3292,16 @@ function App() {
   return (
     <AppI18nContext.Provider value={copy}>
       <LayoutGroup id="home-shell">
+        {legacyImportStatus ? (
+          <LegacyConfigImportWizard
+            language={resolvedLanguage}
+            onResolved={(_result: LegacyConfigImportResult) => {
+              setLegacyImportStatus(undefined);
+              setLegacyImportChecked(true);
+            }}
+            status={legacyImportStatus}
+          />
+        ) : null}
         <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-background text-foreground max-[720px]:flex-col">
           {authRequired ? (
             <ConfigUnavailableLayout

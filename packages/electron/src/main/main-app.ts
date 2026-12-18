@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog, shell } from "electron";
 import { setupApplicationMenu } from "./app-menu";
 import { loadAppConfig } from "@ccr/core/config/config";
 import { loadOnboardingFinished } from "@ccr/core/config/onboarding-state";
+import { getLegacyConfigImportStatus, onLegacyConfigImportCompleted } from "@ccr/core/config/legacy-config-migration";
 import { restoreClaudeAppGatewayConfig, syncClaudeAppGatewayConfig } from "@ccr/core/agents/claude-app/gateway-service";
 import { deepLinkService } from "./deep-link";
 import { gatewayService } from "@ccr/core/gateway/service";
@@ -49,41 +50,15 @@ function startPrimaryInstance(): void {
 
   void app.whenReady().then(async () => {
     await refreshModelCatalog();
-    const config = await loadAppConfig();
-    applyNativeThemePreference(config.theme);
-    windowsManager.setOnboardingFinished(await loadOnboardingFinished());
-    configureProxyDesktopIntegration();
-    let ccrLauncherPreparation: CcrCliLauncherPreparation | undefined;
-    try {
-      ccrLauncherPreparation = prepareCcrCliLauncherRuntime();
-    } catch (error) {
-      console.error(`Failed to prepare ccr CLI runtime: ${formatError(error)}`);
-    }
-    setupApplicationMenu();
-    const mainWindow = windowsManager.createMainWindow();
-    if (ccrLauncherPreparation?.persistentPathRequired) {
-      mainWindow.once("ready-to-show", () => {
-        setTimeout(() => {
-          try {
-            persistPreparedCcrCliPath(ccrLauncherPreparation);
-          } catch (error) {
-            console.error(`Failed to persist ccr CLI PATH: ${formatError(error)}`);
-          }
-        }, 0);
+    if (getLegacyConfigImportStatus().needed) {
+      const mainWindow = windowsManager.createMainWindow();
+      const unsubscribe = onLegacyConfigImportCompleted(async () => {
+        unsubscribe();
+        await initializeDesktopRuntime(mainWindow);
       });
+      return;
     }
-    trayController.start();
-    appUpdateService.start();
-    appUpdateService.setInstallPreparation(prepareForUpdateInstall);
-    void startConfiguredServices("startup");
-
-    app.on("activate", () => {
-      const mainWindow = windowsManager.getWindow("main");
-      if (!trayController.consumeMainWindowActivationSuppression() && (!mainWindow || !mainWindow.isVisible())) {
-        windowsManager.showMainWindow();
-      }
-      queueEnsureConfiguredProxyModeActive("activate");
-    });
+    await initializeDesktopRuntime();
   }).catch((error) => {
     const detail = formatErrorDetail(error);
     console.error(`Failed to initialize ${app.name || "application"}: ${detail}`);
@@ -119,6 +94,44 @@ function startPrimaryInstance(): void {
 
   process.once("SIGINT", () => handleTerminationSignal("SIGINT"));
   process.once("SIGTERM", () => handleTerminationSignal("SIGTERM"));
+}
+
+async function initializeDesktopRuntime(existingWindow?: BrowserWindow): Promise<void> {
+  const config = await loadAppConfig();
+  applyNativeThemePreference(config.theme);
+  windowsManager.setOnboardingFinished(await loadOnboardingFinished());
+  configureProxyDesktopIntegration();
+  let ccrLauncherPreparation: CcrCliLauncherPreparation | undefined;
+  try {
+    ccrLauncherPreparation = prepareCcrCliLauncherRuntime();
+  } catch (error) {
+    console.error(`Failed to prepare ccr CLI runtime: ${formatError(error)}`);
+  }
+  setupApplicationMenu();
+  const mainWindow = existingWindow ?? windowsManager.createMainWindow();
+  if (ccrLauncherPreparation?.persistentPathRequired) {
+    mainWindow.once("ready-to-show", () => {
+      setTimeout(() => {
+        try {
+          persistPreparedCcrCliPath(ccrLauncherPreparation);
+        } catch (error) {
+          console.error(`Failed to persist ccr CLI PATH: ${formatError(error)}`);
+        }
+      }, 0);
+    });
+  }
+  trayController.start();
+  appUpdateService.start();
+  appUpdateService.setInstallPreparation(prepareForUpdateInstall);
+  void startConfiguredServices("startup");
+
+  app.on("activate", () => {
+    const activeWindow = windowsManager.getWindow("main");
+    if (!trayController.consumeMainWindowActivationSuppression() && (!activeWindow || !activeWindow.isVisible())) {
+      windowsManager.showMainWindow();
+    }
+    queueEnsureConfiguredProxyModeActive("activate");
+  });
 }
 
 function configureProxyDesktopIntegration(): void {

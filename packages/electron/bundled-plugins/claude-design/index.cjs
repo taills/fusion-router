@@ -7176,6 +7176,7 @@ function shouldIgnoreClaudeShipWorkspaceEntry(name) {
   return name === ".git" ||
     name === ".claude" ||
     name === ".claude-code-router" ||
+    name === ".fusion-router" ||
     name === "node_modules" ||
     name === ".DS_Store";
 }

@@ -7,10 +7,10 @@ lead: Locate the SQLite configuration database maintained by the Fusion Router d
 
 ## Default locations
 
-- **macOS/Linux**: `~/.claude-code-router/config.sqlite`
+- **macOS/Linux**: `~/.fusion-router/config.sqlite`
 - **Windows**: `%APPDATA%\claude-code-router\config.sqlite`
 
-Docker sets `HOME=/data`, so its configuration database is `/data/.claude-code-router/config.sqlite`. Persist the complete `/data` directory so the configuration database and companion files are preserved.
+Docker sets `HOME=/data`, so its configuration database is `/data/.fusion-router/config.sqlite`. Persist the complete `/data` directory so the configuration database and companion files are preserved.
 
 ## Applying changes
 
@@ -21,3 +21,5 @@ Use the desktop UI to change configuration, or export a backup from **Settings**
 ### Concurrent saves
 
 Configuration reads include `configRevision`. Preserve it when saving a full configuration through the management RPC. If another window or process has changed settings, saving returns a conflict (HTTP 409 for the web RPC). Reload the current configuration and reapply the edit. Theme and gateway API keys have dedicated save operations and are preserved by full settings saves. The revision is a concurrency token, not persisted configuration content.
+
+> When upgrading from an older version, if the legacy `~/.claude-code-router` directory is detected, the first launch shows an import wizard where you can import the old configuration and data into the new `~/.fusion-router` directory, or skip and start fresh. The old directory is not deleted.

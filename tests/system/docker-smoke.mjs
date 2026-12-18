@@ -102,7 +102,7 @@ try {
   assert.equal(appInfo.status, 200);
   const appInfoPayload = await appInfo.json();
   assert.equal(appInfoPayload.ok, true);
-  assert.equal(appInfoPayload.value.configDir, "/data/.claude-code-router");
+  assert.equal(appInfoPayload.value.configDir, "/data/.fusion-router");
 
   const presets = await rpc(baseUrl, "getProviderPresets", token);
   assert.equal(presets.status, 200);
@@ -158,7 +158,7 @@ try {
   const roundTrip = await rpc(baseUrl, "saveConfig", token, [redactedConfig.value, { applyProfile: false }]);
   assert.equal(roundTrip.status, 200);
   assert.equal((await roundTrip.json()).ok, true);
-  const storedKey = run("docker", ["exec", containerId, "node", "-e", "const Database=require('better-sqlite3');const db=new Database('/data/.claude-code-router/config.sqlite');const config=JSON.parse(db.prepare(\"select value_json from app_config where key = 'default'\").get().value_json);process.stdout.write(config.Providers[0].apiKey || config.Providers[0].api_key || '');db.close();"]);
+  const storedKey = run("docker", ["exec", containerId, "node", "-e", "const Database=require('better-sqlite3');const db=new Database('/data/.fusion-router/config.sqlite');const config=JSON.parse(db.prepare(\"select value_json from app_config where key = 'default'\").get().value_json);process.stdout.write(config.Providers[0].apiKey || config.Providers[0].api_key || '');db.close();"]);
   assert.equal(storedKey, "test-openrouter-key", "a masked config round trip must preserve the upstream key");
 
   const startedGateway = await rpc(baseUrl, "startGateway", token);
@@ -226,7 +226,7 @@ function seedLegacyDockerConfig(volume) {
   const script = `
 const fs = require("node:fs");
 const path = require("node:path");
-const configDir = "/data/.claude-code-router";
+const configDir = "/data/.fusion-router";
 const config = {
   HOST: "0.0.0.0",
   PORT: 3456,
@@ -268,7 +268,7 @@ function dockerConfigStorage(containerId) {
   const script = `
 const fs = require("node:fs");
 const path = require("node:path");
-const configDir = "/data/.claude-code-router";
+const configDir = "/data/.fusion-router";
 const appConfigDbFile = path.join(configDir, "config.sqlite");
 let persistedGateway = null;
 if (fs.existsSync(appConfigDbFile)) {

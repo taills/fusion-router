@@ -1,3 +1,21 @@
+export type LegacyConfigImportChoice = "import" | "skip";
+
+export type LegacyConfigImportStatus = {
+  needed: boolean;
+  legacyDir?: string;
+  legacyEntryCount: number;
+  targetDir: string;
+  decision?: LegacyConfigImportChoice;
+};
+
+export type LegacyConfigImportResult = {
+  choice: LegacyConfigImportChoice;
+  completedAt: string;
+  legacyDir?: string;
+  targetDir: string;
+  importedEntries: number;
+};
+
 export type AppInfo = {
   chatgptAppPath?: string;
   configDbFile: string;
