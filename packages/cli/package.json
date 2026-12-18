@@ -1,6 +1,6 @@
 {
   "name": "@fusion-router/cli",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "license": "MIT",
   "description": "Local Fusion Router gateway with CLI and web management UI.",
   "repository": {
