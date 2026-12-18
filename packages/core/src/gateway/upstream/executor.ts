@@ -20,6 +20,7 @@ import { ccrRoutedModelHeader } from "@ccr/core/gateway/core-runtime/router-plug
 import { activeProviderCredentials, findProviderByPublicOrInternalName, findProviderCredentialBySlug, normalizedProviderCapabilities, parseProviderCredentialInternalName, providerCapabilityForClientProtocol, providerCapabilityInternalName, providerCapabilityNameMatches, providerCredentialInternalName, providerCredentialPriority, providerCredentialRuntimeId, providerCredentialSlug, providerProtocolForClientProtocol, sanitizeHeaderValue } from "@ccr/core/providers/runtime-topology";
 import { delay } from "@ccr/core/gateway/internal/clock";
 import { retryDelayAfterNetworkError, retryDelayAfterStatus, shouldFallbackAfterStatus } from "@ccr/core/gateway/upstream/retry-policy";
+import { clearSessionFallbackModel, readSessionFallbackModel, recordSessionFallbackModel, resolveSessionAffinityKey, rotateAttemptsForSessionAffinity } from "@ccr/core/gateway/upstream/session-fallback-affinity";
 import { claudeCodeOauthBetaHeader, claudeCodeOauthRequiredBeta, UpstreamRequestError } from "@ccr/core/gateway/internal/shared";
 import type { ApiKeyLimitUsage, ProviderCredentialRoutingTarget, UpstreamAttempt, UpstreamFailedAttempt, UpstreamFetchResult } from "@ccr/core/gateway/internal/shared";
 import type { RouteTraceObserver } from "@ccr/core/observability/route-trace";
@@ -312,7 +313,7 @@ export async function fetchUpstreamWithFallback(input: {
     path: input.path,
     routedModel: input.routedModel
   });
-  const attempts = buildUpstreamAttempts(
+  const plannedAttempts = buildUpstreamAttempts(
     input.config,
     planningRouting.fallback,
     input.method,
@@ -320,6 +321,16 @@ export async function fetchUpstreamWithFallback(input: {
     planningRouting.body,
     planningRouting.routedModel
   );
+  const parsedInputBody = parseJsonObjectSafe(input.body);
+  // A session that already fell back keeps using that model until it becomes
+  // unavailable again, so a rate-limited model is not retried on every turn.
+  const sessionKey = fallbackMode === "model-chain"
+    ? resolveSessionAffinityKey({ headers: input.headers, body: parsedInputBody })
+    : undefined;
+  const affinity = fallbackMode === "model-chain"
+    ? rotateAttemptsForSessionAffinity(plannedAttempts, readSessionFallbackModel(sessionKey))
+    : { attempts: plannedAttempts, rotated: false };
+  const attempts = affinity.attempts;
   const failedAttempts: UpstreamFailedAttempt[] = [];
   const attemptRoutingCache = new Map<string | undefined, {
     body?: Buffer;
@@ -329,7 +340,6 @@ export async function fetchUpstreamWithFallback(input: {
     sourceRoutedModel?: string;
   }>();
   const primaryAttempt = attempts[0];
-  const parsedInputBody = parseJsonObjectSafe(input.body);
   const planningBodyCanSeedPrimary = requestProtocolForPath(input.path) === "gemini_generate_content" ||
     !parsedInputBody ||
     !primaryAttempt?.model ||
@@ -347,7 +357,10 @@ export async function fetchUpstreamWithFallback(input: {
     changes: [
       routeTraceChange("routing", "/routing/fallback", input.fallback, planningRouting.fallback)
     ].filter(isRouteTraceChange),
-    decision: { reason: `fallback:${fallbackMode}`, source: "execution-plan" },
+    decision: {
+      reason: `fallback:${fallbackMode}${affinity.rotated ? ":session-sticky" : ""}`,
+      source: "execution-plan"
+    },
     kind: "decision",
     name: "fallback.execution-plan",
     phase: "planning",
@@ -548,6 +561,15 @@ export async function fetchUpstreamWithFallback(input: {
         }
       });
 
+      if (fallbackMode === "model-chain") {
+        // Every candidate failed when the final response is not ok, so the next
+        // request starts from the original model again.
+        if (response.ok) {
+          recordSessionFallbackModel(sessionKey, attempt.model);
+        } else {
+          clearSessionFallbackModel(sessionKey);
+        }
+      }
       return {
         attempt,
         failedAttempts,
@@ -598,6 +620,7 @@ export async function fetchUpstreamWithFallback(input: {
         }
         continue;
       }
+      clearSessionFallbackModel(sessionKey);
       throw new UpstreamRequestError(message, {
         attempt,
         cause: error,
@@ -606,6 +629,7 @@ export async function fetchUpstreamWithFallback(input: {
     }
   }
 
+  clearSessionFallbackModel(sessionKey);
   throw new UpstreamRequestError("Gateway request failed before reaching an upstream provider.", {
     failedAttempts
   });

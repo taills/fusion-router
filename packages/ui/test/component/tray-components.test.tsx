@@ -119,7 +119,12 @@ test("TrayStatusStrip renders open and quit actions", () => {
 
   assert.match(html, /aria-label="Open Fusion Router"/);
   assert.match(html, /title="Open Fusion Router"/);
-  assert.match(html, /12\.5K tokens/);
+  // Compact notation follows the runtime locale, so derive the expectation.
+  const expectedTokens = new Intl.NumberFormat(undefined, {
+    maximumFractionDigits: 1,
+    notation: "compact"
+  }).format(12500);
+  assert.match(html, new RegExp(`${expectedTokens.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} tokens`));
   assert.match(html, /Fusion Router/);
   assert.match(html, /aria-label="Quit"/);
 });

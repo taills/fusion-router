@@ -36,6 +36,7 @@ This fork adds virtual model group configuration to Fusion:
 - You may leave all tools empty and create a pure model group (`tools: []`); attaching a vision/search/MCP tool is no longer required.
 - The model discovery list exposes it as `Fusion/<alias>`; when the virtual model fails (network error, 4xx/5xx), the gateway tries `fallbackModels` in order using `model-chain`.
 - A pure model group (no tools, no extra instructions, no Fusion capability metadata) is routed by Fusion Router straight to its base model while keeping the alias as the client-visible model name and the fallback chain; only Fusion models with tools or instructions enter the virtual model runtime.
+- Fallback is session-sticky: once a session has been served by a fallback model, later requests keep using it and only move on when it becomes unavailable again. The session returns to the original model only after the whole chain failed.
 - Configuration example:
 
 ```json
