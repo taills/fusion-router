@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { CONFIGDIR, LEGACY_CONFIGDIR } from "@ccr/core/config/constants";
+import { configRepository } from "@ccr/core/config/config-repository";
 import { resolveRuntimeAppPath } from "@ccr/core/runtime/app-paths";
 
 export type LegacyConfigImportChoice = "import" | "skip";
@@ -114,6 +115,9 @@ export async function completeLegacyConfigImport(choice: unknown): Promise<Legac
   mkdirSync(CONFIGDIR, { recursive: true, mode: 0o700 });
   let importedEntries = 0;
   if (normalizedChoice === "import" && legacyDir) {
+    // Release any open database handle before replacing config.sqlite so the
+    // next read opens the freshly imported file instead of the old inode.
+    configRepository.close();
     for (const entry of readdirSync(legacyDir)) {
       if (entry === decisionFileName) {
         continue;

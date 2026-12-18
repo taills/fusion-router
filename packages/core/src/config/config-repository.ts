@@ -179,6 +179,13 @@ export class ConfigRepository {
     archiveAndRemoveFiles(database, requestedFiles, "legacy-json-config", this.removeFile);
   }
 
+  close(): void {
+    if (this.database) {
+      this.database.close();
+      this.database = undefined;
+    }
+    this.initPromise = undefined;
+  }
   private async getDatabase(): Promise<SqlDatabase> {
     if (this.database) {
       return this.database;
