@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { app } from "electron";
 import { autoUpdater, type ProgressInfo, type UpdateDownloadedEvent, type UpdateInfo } from "electron-updater";
 import { IPC_CHANNELS } from "@ccr/core/config/constants";
@@ -11,6 +12,9 @@ type UpdateCheckOptions = {
 
 const startupCheckDelayMs = 12_000;
 const defaultUpdateSource = "GitHub Releases";
+const manualMacDownloadUrl = "https://github.com/taills/fusion-router/releases/latest";
+const macAdHocUpdateMessage = "This macOS build is ad-hoc signed and cannot update automatically. Download the latest DMG from GitHub Releases and install it manually.";
+let macAdHocSignedCache: boolean | undefined;
 
 class AppUpdateService {
   private activeSilentCheckFailureRestoreStatus?: AppUpdateStatus;
@@ -121,6 +125,13 @@ class AppUpdateService {
 
   async downloadUpdate(): Promise<AppUpdateStatus> {
     this.start();
+    if (this.isMacAdHocSigned()) {
+      const status = this.publishStatus({
+        lastError: macAdHocUpdateMessage,
+        state: "error"
+      });
+      throw new Error(status.lastError);
+    }
     if (!this.status.canDownload) {
       const checkedStatus = await this.checkForUpdates();
       if (checkedStatus.state === "downloaded" || checkedStatus.canDownload) {
@@ -149,6 +160,13 @@ class AppUpdateService {
 
   async installUpdate(): Promise<void> {
     this.start();
+    if (this.isMacAdHocSigned()) {
+      const status = this.publishStatus({
+        lastError: macAdHocUpdateMessage,
+        state: "error"
+      });
+      throw new Error(status.lastError);
+    }
     if (!this.status.canInstall) {
       const status = this.publishStatus({
         lastError: "No downloaded update is ready to install.",
@@ -316,12 +334,31 @@ class AppUpdateService {
 
   private deriveStatus(status: AppUpdateStatus): AppUpdateStatus {
     const busy = status.state === "checking" || status.state === "downloading" || status.state === "installing";
+    const manualDownload = this.isMacAdHocSigned();
     return {
       ...status,
       canCheck: status.supported && !busy,
-      canDownload: status.supported && status.state === "available",
-      canInstall: status.supported && status.state === "downloaded"
+      canDownload: status.supported && status.state === "available" && !manualDownload,
+      canInstall: status.supported && status.state === "downloaded" && !manualDownload,
+      manualDownloadUrl: manualDownload && status.availableVersion ? manualMacDownloadUrl : undefined
     };
+  }
+
+  private isMacAdHocSigned(): boolean {
+    if (process.platform !== "darwin" || !app.isPackaged) {
+      return false;
+    }
+    if (macAdHocSignedCache !== undefined) {
+      return macAdHocSignedCache;
+    }
+    try {
+      const result = spawnSync("codesign", ["-dv", "--verbose=4", process.execPath], { encoding: "utf8" });
+      const text = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+      macAdHocSignedCache = result.status === 0 && /Signature=adhoc/i.test(text);
+    } catch {
+      macAdHocSignedCache = false;
+    }
+    return macAdHocSignedCache;
   }
 
   private isUpdaterSupported(): boolean {

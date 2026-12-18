@@ -116,6 +116,7 @@ export type AppUpdateStatus = {
   feedUrl?: string;
   lastCheckedAt?: string;
   lastError?: string;
+  manualDownloadUrl?: string;
   progress?: AppUpdateDownloadProgress;
   releaseDate?: string;
   releaseName?: string;

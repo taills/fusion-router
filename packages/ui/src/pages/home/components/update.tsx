@@ -30,8 +30,8 @@ export function UpdateDialog({
 }) {
   const t = (value: string) => copy.text[value] ?? value;
   const busy = Boolean(actionBusy) || status.state === "checking" || status.state === "downloading" || status.state === "installing";
-  const canDownload = status.canDownload || status.state === "available";
-  const canRetryDownload = status.state === "error" && status.supported && Boolean(status.availableVersion);
+  const canDownload = status.canDownload;
+  const canRetryDownload = status.state === "error" && status.supported && Boolean(status.availableVersion) && status.canDownload;
   const canInstall = status.canInstall || status.state === "downloaded";
   const progressPercent = clampPercent(status.progress?.percent);
   const error = actionError || status.lastError || "";
@@ -112,6 +112,11 @@ export function UpdateDialog({
               {t("Updates are only available in packaged builds.")}
             </div>
           ) : null}
+          {status.manualDownloadUrl && status.state !== "error" ? (
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
+              {t("This macOS build is not signed with an Apple Developer ID, so updates must be downloaded and installed manually.")}
+            </div>
+          ) : null}
 
           {displayedError ? (
             <div className="flex min-w-0 items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] text-destructive">
@@ -177,6 +182,17 @@ function updatePrimaryAction({
   status: AppUpdateStatus;
   t: (value: string) => string;
 }): { disabled: boolean; icon: JSX.Element; label: string; onClick: () => Promise<void> } | undefined {
+  if (status.manualDownloadUrl) {
+    const manualUrl = status.manualDownloadUrl;
+    return {
+      disabled: false,
+      icon: <Download className="h-4 w-4" />,
+      label: t("Download manually"),
+      onClick: async () => {
+        await window.ccr?.openExternal?.(manualUrl);
+      }
+    };
+  }
   if (canInstall || status.state === "installing" || actionBusy === "install") {
     const installing = status.state === "installing" || actionBusy === "install";
     return {
