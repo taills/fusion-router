@@ -39,7 +39,7 @@ import { renameProviderReferences } from "./shared/provider-references";
 import {
   AppDialogStack, ConfigUnavailableLayout, FeedbackStack, LightToast, MainLayout, OnboardingLayout, PersistenceFeedback, shouldCheckForUpdateOnOpen
 } from "./components/index";
-import { hasAvailableGatewayModels, type LegacyConfigImportStatus } from "@ccr/core/contracts/app";
+import { hasAvailableGatewayModels } from "@ccr/core/contracts/app";
 
 type ProfileOpenDialogState = {
   busy?: "" | "cli" | "app";
@@ -192,7 +192,6 @@ function App() {
   const [activeView, setActiveView] = useState<ViewId>("onboarding");
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId>(() => getDefaultOnboardingStep(fallbackConfig));
   const [onboardingFinished, setOnboardingFinished] = useState(() => !window.ccr);
-  const [legacyImportPending, setLegacyImportPending] = useState(false);
   const [legacyImportChecked, setLegacyImportChecked] = useState(() => !window.ccr);
   const [onboardingProfileConfirmed, setOnboardingProfileConfirmed] = useState(() => !window.ccr);
   const [appInfo, setAppInfo] = useState<AppInfo>(fallbackInfo);
@@ -365,7 +364,6 @@ function App() {
           return;
         }
         if (status?.needed) {
-          setLegacyImportPending(true);
           setConfigLoaded(true);
           setOnboardingStatusLoaded(true);
           setProviderPresetsLoaded(true);
