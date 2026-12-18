@@ -8,7 +8,7 @@ import {
   writeFileSync
 } from "node:fs";
 import path from "node:path";
-import { APP_CONFIG_DB_FILE, CONFIGDIR, LEGACY_CONFIGDIR } from "@ccr/core/config/constants";
+import { CONFIGDIR, LEGACY_CONFIGDIR } from "@ccr/core/config/constants";
 import { resolveRuntimeAppPath } from "@ccr/core/runtime/app-paths";
 
 export type LegacyConfigImportChoice = "import" | "skip";
@@ -81,12 +81,11 @@ export function getLegacyConfigImportStatus(): LegacyConfigImportStatus {
   const legacyDir = existingLegacyDir();
   const decision = readDecision();
   const legacyEntryCount = legacyDir ? readdirSync(legacyDir).length : 0;
-  const hasNewConfig = existsSync(APP_CONFIG_DB_FILE);
   return {
     ...(decision ? { decision: decision.choice } : {}),
     ...(legacyDir ? { legacyDir } : {}),
     legacyEntryCount,
-    needed: Boolean(legacyDir) && !decision && !hasNewConfig,
+    needed: Boolean(legacyDir) && !decision,
     targetDir: CONFIGDIR
   };
 }

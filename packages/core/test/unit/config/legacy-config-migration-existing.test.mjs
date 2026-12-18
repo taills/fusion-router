@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import test from "node:test";
+test("legacy configuration import remains available when an empty new config database exists without a decision", async () => {
+  const base = path.join(process.env.CCR_INTERNAL_HOME_DIR, `legacy-migration-existing-${process.pid}-${Date.now()}`);
+  process.env.CCR_INTERNAL_HOME_DIR = path.join(base, "home");
+  process.env.CCR_INTERNAL_APP_DATA_DIR = path.join(base, "app-data");
+  process.env.CCR_INTERNAL_USER_DATA_DIR = path.join(base, "user-data");
+  const { CONFIGDIR } = await import("@ccr/core/config/constants.ts");
+  const { getLegacyConfigImportStatus } = await import("@ccr/core/config/legacy-config-migration.ts");
+  const legacyDir = path.join(process.env.CCR_INTERNAL_HOME_DIR, ".claude-code-router");
+  mkdirSync(legacyDir, { recursive: true });
+  writeFileSync(path.join(legacyDir, "config.sqlite"), "legacy");
+  mkdirSync(CONFIGDIR, { recursive: true });
+  writeFileSync(path.join(CONFIGDIR, "config.sqlite"), "default-new");
+  const status = getLegacyConfigImportStatus();
+  assert.equal(status.needed, true);
+  assert.equal(status.decision, undefined);
+  rmSync(base, { recursive: true, force: true });
+});
