@@ -298,6 +298,52 @@ jobs:
           npm run build:assets
           npx electron-builder --linux AppImage --publish always
 
+  publish-npm:
+    name: Publish CLI to npm
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Upgrade npm for trusted publishing
+        run: npm install -g npm@latest
+      - name: Install dependencies
+        run: npm ci
+      - name: Download gateway package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-gateway
+          path: .tmp/gateway-package
+      - name: Install gateway
+        shell: bash
+        run: npm install --no-save --package-lock=false .tmp/gateway-package/*.tgz
+      - name: Download updated model catalog
+        uses: actions/download-artifact@v4
+        with:
+          name: release-model-catalog
+          path: packages/core
+      - name: Verify tag version
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          package_version="$(node -p "require('./packages/cli/package.json').version")"
+          if [[ "$tag_version" != "$package_version" ]]; then
+            echo "Tag v$tag_version does not match packages/cli/package.json version $package_version"
+            exit 1
+          fi
+      - name: Publish @fusion-router/cli to npmjs
+        working-directory: packages/cli
+        run: npm publish --provenance --access public
+
   sync-release-links:
     name: Sync README release links
     needs: [windows, linux]
