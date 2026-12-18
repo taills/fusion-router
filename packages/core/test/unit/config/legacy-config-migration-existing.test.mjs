@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 test("legacy configuration import remains available when an empty new config database exists without a decision", async () => {
@@ -8,14 +8,23 @@ test("legacy configuration import remains available when an empty new config dat
   process.env.CCR_INTERNAL_APP_DATA_DIR = path.join(base, "app-data");
   process.env.CCR_INTERNAL_USER_DATA_DIR = path.join(base, "user-data");
   const { CONFIGDIR } = await import("@ccr/core/config/constants.ts");
-  const { getLegacyConfigImportStatus } = await import("@ccr/core/config/legacy-config-migration.ts");
+  const { completeLegacyConfigImport, getLegacyConfigImportStatus } = await import("@ccr/core/config/legacy-config-migration.ts");
   const legacyDir = path.join(process.env.CCR_INTERNAL_HOME_DIR, ".claude-code-router");
   mkdirSync(legacyDir, { recursive: true });
   writeFileSync(path.join(legacyDir, "config.sqlite"), "legacy");
   mkdirSync(CONFIGDIR, { recursive: true });
   writeFileSync(path.join(CONFIGDIR, "config.sqlite"), "default-new");
+  writeFileSync(path.join(CONFIGDIR, "config.sqlite-wal"), "stale-wal");
+  writeFileSync(path.join(CONFIGDIR, "config.sqlite-shm"), "stale-shm");
+  writeFileSync(path.join(CONFIGDIR, "stale-extra.txt"), "stale");
   const status = getLegacyConfigImportStatus();
   assert.equal(status.needed, true);
   assert.equal(status.decision, undefined);
+
+  const result = await completeLegacyConfigImport("import");
+  assert.equal(result.choice, "import");
+  assert.equal(readFileSync(path.join(CONFIGDIR, "config.sqlite"), "utf8"), "legacy");
+  assert.equal(existsSync(path.join(CONFIGDIR, "config.sqlite-wal")), false);
+  assert.equal(existsSync(path.join(CONFIGDIR, "config.sqlite-shm")), false);
   rmSync(base, { recursive: true, force: true });
 });

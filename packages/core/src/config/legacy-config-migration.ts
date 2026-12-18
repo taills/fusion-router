@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync
 } from "node:fs";
@@ -119,6 +120,16 @@ export async function completeLegacyConfigImport(choice: unknown): Promise<Legac
       }
       const source = path.join(legacyDir, entry);
       const destination = path.join(CONFIGDIR, entry);
+      // Replace each top-level entry completely so stale SQLite -wal/-shm
+      // sidecars or other files from a previous new-directory launch cannot
+      // corrupt the imported database when it is opened.
+      rmSync(destination, { recursive: true, force: true });
+      if (entry.endsWith(".sqlite")) {
+        // Remove stale SQLite sidecars from the destination as well; leaving an
+        // old -wal behind can replay a blank database over the imported file.
+        rmSync(`${destination}-wal`, { force: true });
+        rmSync(`${destination}-shm`, { force: true });
+      }
       cpSync(source, destination, { dereference: false, errorOnExist: false, force: true, recursive: true });
       importedEntries += 1;
     }
