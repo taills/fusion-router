@@ -23,6 +23,7 @@ import { PopoverPortal } from "@/components/ui/popover";
 import { Tooltip, TooltipPortal } from "@/components/ui/tooltip";
 import { providerUrlWithDefaultScheme } from "@ccr/core/providers/url";
 import type { ChromeLoginImportJob, LocalAgentProviderCandidate, OpenRouterProviderCatalogItem, OpenRouterProviderCatalogRequest, ProviderAccountHttpJsonConnectorConfig, ProviderAccountWebContentJsonConnectorConfig } from "@ccr/core/contracts/app";
+import type { LegacyConfigImportChoice, LegacyConfigImportResult, LegacyConfigImportStatus } from "@ccr/core/contracts/app";
 import type { ReactNode } from "react";
 
 const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -1369,6 +1370,123 @@ function providerNameMatchesGeneratedPresetName(name: string, baseName: string):
   return /^\d+$/.test(normalizedName.slice(normalizedBaseName.length + 1));
 }
 
+function LegacyClaudeCodeRouterImportPanel() {
+  const t = useAppText();
+  const formatError = useAppErrorText();
+  const [status, setStatus] = useState<LegacyConfigImportStatus | undefined>();
+  const [busy, setBusy] = useState<LegacyConfigImportChoice | "">("");
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<LegacyConfigImportResult | undefined>();
+
+  useEffect(() => {
+    if (!window.ccr?.getLegacyConfigImportStatus) {
+      return;
+    }
+    let cancelled = false;
+    void window.ccr.getLegacyConfigImportStatus()
+      .then((next) => {
+        if (!cancelled && next?.needed) {
+          setStatus(next);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!status && !result) {
+    return null;
+  }
+
+  async function choose(choice: LegacyConfigImportChoice) {
+    if (busy || !window.ccr?.completeLegacyConfigImport) {
+      return;
+    }
+    setBusy(choice);
+    setError("");
+    try {
+      const nextResult = await window.ccr.completeLegacyConfigImport(choice);
+      setResult(nextResult);
+      setStatus(undefined);
+    } catch (caught) {
+      setError(formatError(caught));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  if (result) {
+    return (
+      <div className="sm:col-span-2 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2.5 text-[12px] leading-5">
+        <div className="font-semibold text-foreground">
+          {result.choice === "import"
+            ? t("Imported configuration from Claude Code Router")
+            : t("Skipped importing from Claude Code Router")}
+        </div>
+        <div className="mt-1 text-muted-foreground">
+          {result.choice === "import"
+            ? t("Restart Fusion Router to finish loading the imported configuration.")
+            : t("Fusion Router will continue with a fresh configuration.")}
+        </div>
+        <div className="mt-2">
+          <Button onClick={() => window.location.reload()} size="sm" type="button" variant="outline">
+            {t("Reload")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sm:col-span-2 rounded-md border border-border bg-muted/20 p-3">
+      <div className="mb-2 flex min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[12px] font-semibold text-foreground">{t("Import configuration from Claude Code Router")}</div>
+          <div className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
+            {t("Found configuration and data in the legacy .claude-code-router directory. Import it into .fusion-router, or skip and start with a fresh configuration.")}
+          </div>
+        </div>
+      </div>
+      {status?.legacyDir ? (
+        <div className="mb-2 space-y-1 rounded-md border border-border/70 bg-background px-2.5 py-2 font-mono text-[11px] leading-5">
+          <div className="break-all"><span className="text-muted-foreground">{t("Old directory")}: </span>{status.legacyDir}</div>
+          <div className="break-all"><span className="text-muted-foreground">{t("New directory")}: </span>{status.targetDir}</div>
+          <div><span className="text-muted-foreground">{t("Entries available")}: </span>{status.legacyEntryCount}</div>
+        </div>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={Boolean(busy)}
+          onClick={() => void choose("import")}
+          size="sm"
+          type="button"
+          variant="default"
+        >
+          {busy === "import" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
+          {busy === "import" ? t("Importing") : t("Import configuration from Claude Code Router")}
+        </Button>
+        <Button
+          disabled={Boolean(busy)}
+          onClick={() => void choose("skip")}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {busy === "skip" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : null}
+          {t("Skip import")}
+        </Button>
+      </div>
+      {error ? (
+        <div className="mt-2 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] text-destructive">
+          <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function LocalAgentProviderImportPanel({
   mode,
   onChange,
@@ -2265,6 +2383,7 @@ export function AddProviderForm({
               <ProviderImportHeader draft={draft} provider={importProvider} preset={selectedPreset} />
             ) : (
               <>
+                <LegacyClaudeCodeRouterImportPanel />
                 <LocalAgentProviderImportPanel
                   mode={mode}
                   onChange={onChange}

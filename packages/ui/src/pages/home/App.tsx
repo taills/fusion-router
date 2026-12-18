@@ -39,8 +39,7 @@ import { renameProviderReferences } from "./shared/provider-references";
 import {
   AppDialogStack, ConfigUnavailableLayout, FeedbackStack, LightToast, MainLayout, OnboardingLayout, PersistenceFeedback, shouldCheckForUpdateOnOpen
 } from "./components/index";
-import { hasAvailableGatewayModels, type LegacyConfigImportResult, type LegacyConfigImportStatus } from "@ccr/core/contracts/app";
-import { LegacyConfigImportWizard } from "./components/legacy-config-import-wizard";
+import { hasAvailableGatewayModels, type LegacyConfigImportStatus } from "@ccr/core/contracts/app";
 
 type ProfileOpenDialogState = {
   busy?: "" | "cli" | "app";
@@ -193,7 +192,7 @@ function App() {
   const [activeView, setActiveView] = useState<ViewId>("onboarding");
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId>(() => getDefaultOnboardingStep(fallbackConfig));
   const [onboardingFinished, setOnboardingFinished] = useState(() => !window.ccr);
-  const [legacyImportStatus, setLegacyImportStatus] = useState<LegacyConfigImportStatus | undefined>();
+  const [legacyImportPending, setLegacyImportPending] = useState(false);
   const [legacyImportChecked, setLegacyImportChecked] = useState(() => !window.ccr);
   const [onboardingProfileConfirmed, setOnboardingProfileConfirmed] = useState(() => !window.ccr);
   const [appInfo, setAppInfo] = useState<AppInfo>(fallbackInfo);
@@ -366,7 +365,10 @@ function App() {
           return;
         }
         if (status?.needed) {
-          setLegacyImportStatus(status);
+          setLegacyImportPending(true);
+          setConfigLoaded(true);
+          setOnboardingStatusLoaded(true);
+          setProviderPresetsLoaded(true);
         } else {
           setLegacyImportChecked(true);
         }
@@ -3292,16 +3294,6 @@ function App() {
   return (
     <AppI18nContext.Provider value={copy}>
       <LayoutGroup id="home-shell">
-        {legacyImportStatus ? (
-          <LegacyConfigImportWizard
-            language={resolvedLanguage}
-            onResolved={(_result: LegacyConfigImportResult) => {
-              setLegacyImportStatus(undefined);
-              setLegacyImportChecked(true);
-            }}
-            status={legacyImportStatus}
-          />
-        ) : null}
         <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-background text-foreground max-[720px]:flex-col">
           {authRequired ? (
             <ConfigUnavailableLayout
