@@ -258,7 +258,7 @@ export function RouterFallbackControl({
             value={fallback.mode}
           />
         </Field>
-        {fallback.mode === "retry" ? (
+        {fallback.mode === "retry" || fallback.mode === "model-chain" ? (
           <Field label={t("Retries")}>
             <Input
               max={ROUTER_FALLBACK_MAX_RETRY_COUNT}

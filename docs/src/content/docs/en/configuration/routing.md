@@ -288,7 +288,7 @@ Rewrite `value` and `match` properties must be JSON values. Unsafe path segments
 | --- | --- |
 | `off` | Attempt only the selected model. |
 | `retry` | Retry the selected model `retryCount` times after the first failure. |
-| `model-chain` | Try models in `models` order after the selected model fails. |
+| `model-chain` | Retry the selected model `retryCount` times with a delay, then degrade to the models in `models` order. |
 
 `mode` is required. `models` is optional and defaults to `[]`; every entry must be a configured model selector. `retryCount` is optional and defaults to `0`; it must be an integer from 0 to 9999.
 
@@ -479,9 +479,9 @@ The **Default on failure** control at the top of the Routing page is the global 
 | --- | --- |
 | Off | Do not fall back; send the request once to the current model |
 | Retry | Retry the same model up to `Retries` times |
-| Fallback targets | Try the current model first, then switch through configured fallback models in order |
+| Fallback targets | Retry the current model with a delay up to `Retries` times, then degrade through the configured fallback models in order |
 
-Use **Retry** for transient timeout, rate-limit, or network failures. Use **Fallback targets** when the primary model or provider should fail over to another model or provider.
+Use **Retry** for transient timeout, rate-limit, or network failures. Use **Fallback targets** when the primary model or provider should fail over to another model or provider: an unavailable model (network error, `408`, `409`, `429`, `5xx`) is retried with a delay until the `Retries` threshold is reached, and only then degrades. Client errors such as `400` or `404` are not retried on the current model and degrade immediately.
 
 ## Failure triggers
 
@@ -490,7 +490,7 @@ Network errors move to the next attempt. Status-code fallback depends on the mod
 | Mode | Triggering status codes |
 | --- | --- |
 | Retry | `408`, `409`, `429`, `5xx` |
-| Fallback targets | Any `4xx` or `5xx` |
+| Fallback targets | Any `4xx` or `5xx` (`408`, `409`, `429`, and `5xx` retry the current model first; other `4xx` degrade immediately) |
 
 Before moving to the next attempt, Fusion Router waits for every fallback-triggering failure, including network errors. It honors a positive `Retry-After` header when the upstream provides one; otherwise it uses exponential backoff starting at 1 second and capped at 30 seconds per attempt.
 

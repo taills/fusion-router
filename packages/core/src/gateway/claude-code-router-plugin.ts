@@ -356,7 +356,13 @@ async function resolveConfiguredRouteDecision(
   const explicitDecision: ConfiguredRouteDecision | undefined = resolvedExplicitModel
     ? {
         fallback: virtualModelGroup && virtualModelGroup.fallbackModels.length > 0
-          ? { mode: "model-chain", models: virtualModelGroup.fallbackModels, retryCount: 0 }
+          ? {
+              mode: "model-chain",
+              models: virtualModelGroup.fallbackModels,
+              // Retry an unavailable model with a delay before degrading, using
+              // the same threshold as the global failure handling.
+              retryCount: defaultFallback.retryCount
+            }
           : defaultFallback,
         model: resolvedExplicitModel,
         reason: "default",

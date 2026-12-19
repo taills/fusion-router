@@ -2,7 +2,7 @@
  * Extracted from gateway/service.ts. Keep this module focused on its named gateway boundary.
  */
 import { Readable } from "node:stream";
-import type { AppConfig, GatewayProviderConfig, GatewayProviderProtocol, ProviderCredentialConfig, RequestRouteTraceChange, RouterFallbackConfig } from "@ccr/core/contracts/app";
+import { ROUTER_FALLBACK_MAX_RETRY_COUNT, type AppConfig, type GatewayProviderConfig, type GatewayProviderProtocol, type ProviderCredentialConfig, type RequestRouteTraceChange, type RouterFallbackConfig } from "@ccr/core/contracts/app";
 import { fetchWithSystemProxy } from "@ccr/core/proxy/system-proxy-fetch";
 import { createRouteExecutionPlan } from "@ccr/core/routing/execution-plan";
 import { rewriteRouteModelInUrl } from "@ccr/core/routing/protocol-adapter";
@@ -20,6 +20,7 @@ import { ccrRoutedModelHeader } from "@ccr/core/gateway/core-runtime/router-plug
 import { activeProviderCredentials, findProviderByPublicOrInternalName, findProviderCredentialBySlug, normalizedProviderCapabilities, parseProviderCredentialInternalName, providerCapabilityForClientProtocol, providerCapabilityInternalName, providerCapabilityNameMatches, providerCredentialInternalName, providerCredentialPriority, providerCredentialRuntimeId, providerCredentialSlug, providerProtocolForClientProtocol, sanitizeHeaderValue } from "@ccr/core/providers/runtime-topology";
 import { delay } from "@ccr/core/gateway/internal/clock";
 import { retryDelayAfterNetworkError, retryDelayAfterStatus, shouldFallbackAfterStatus } from "@ccr/core/gateway/upstream/retry-policy";
+import { classifyRouteFailure } from "@ccr/core/routing/failure-classifier";
 import { clearSessionFallbackModel, readSessionFallbackModel, recordSessionFallbackModel, resolveSessionAffinityKey, rotateAttemptsForSessionAffinity } from "@ccr/core/gateway/upstream/session-fallback-affinity";
 import { claudeCodeOauthBetaHeader, claudeCodeOauthRequiredBeta, UpstreamRequestError } from "@ccr/core/gateway/internal/shared";
 import type { ApiKeyLimitUsage, ProviderCredentialRoutingTarget, UpstreamAttempt, UpstreamFailedAttempt, UpstreamFetchResult } from "@ccr/core/gateway/internal/shared";
@@ -330,7 +331,12 @@ export async function fetchUpstreamWithFallback(input: {
   const affinity = fallbackMode === "model-chain"
     ? rotateAttemptsForSessionAffinity(plannedAttempts, readSessionFallbackModel(sessionKey))
     : { attempts: plannedAttempts, rotated: false };
-  const attempts = affinity.attempts;
+  // An unavailable model is retried with a delay before the chain degrades to
+  // the next model. `retryCount` is that per-model threshold for model-chain.
+  const attempts = expandAttemptsWithModelRetries(
+    affinity.attempts,
+    fallbackMode === "model-chain" ? modelRetryLimit(input.fallback.retryCount) : 0
+  );
   const failedAttempts: UpstreamFailedAttempt[] = [];
   const attemptRoutingCache = new Map<string | undefined, {
     body?: Buffer;
@@ -339,7 +345,7 @@ export async function fetchUpstreamWithFallback(input: {
     sourceBody?: Buffer;
     sourceRoutedModel?: string;
   }>();
-  const primaryAttempt = attempts[0];
+  const primaryAttempt = attempts[0]?.attempt;
   const planningBodyCanSeedPrimary = requestProtocolForPath(input.path) === "gemini_generate_content" ||
     !parsedInputBody ||
     !primaryAttempt?.model ||
@@ -364,7 +370,7 @@ export async function fetchUpstreamWithFallback(input: {
     kind: "decision",
     name: "fallback.execution-plan",
     phase: "planning",
-    target: attempts[0]?.model ? { model: attempts[0].model } : undefined
+    target: attempts[0]?.attempt.model ? { model: attempts[0].attempt.model } : undefined
   });
 
   for (let index = 0; index < attempts.length; index += 1) {
@@ -375,7 +381,8 @@ export async function fetchUpstreamWithFallback(input: {
     }
 
     const attemptNumber = index + 1;
-    const plannedAttempt = attempts[index];
+    const attemptEntry = attempts[index];
+    const plannedAttempt = attemptEntry.attempt;
     const capabilityRoutingStartedAt = Date.now();
     let cachedAttemptRouting = attemptRoutingCache.get(plannedAttempt.model);
     if (!cachedAttemptRouting) {
@@ -542,6 +549,11 @@ export async function fetchUpstreamWithFallback(input: {
         void cancelResponseBody(response);
         if (delayMs > 0) {
           await delay(delayMs, input.signal);
+        }
+        if (!attemptEntry.isLastTryForModel && !isTransientFailureStatus(response.status)) {
+          // Retrying the same model cannot fix a client error, so skip the
+          // remaining retries and degrade straight to the next model.
+          index = attemptEntry.nextModelIndex - 1;
         }
         continue;
       }
@@ -1237,6 +1249,54 @@ function sortProviderCredentialCandidates<T extends {
   return prioritySorted;
 }
 
+
+type PlannedUpstreamAttempt = {
+  attempt: UpstreamAttempt;
+  /** Index of the first attempt of the next model, or the attempt count. */
+  nextModelIndex: number;
+  isLastTryForModel: boolean;
+  modelIndex: number;
+  retryIndex: number;
+};
+
+/** Clamps the configured per-model retry threshold. */
+function modelRetryLimit(retryCount: number | undefined): number {
+  const value = Number(retryCount);
+  if (!Number.isFinite(value) || value <= 0) {
+    return 0;
+  }
+  return Math.min(ROUTER_FALLBACK_MAX_RETRY_COUNT, Math.trunc(value));
+}
+
+/**
+ * Repeats every model `modelRetryLimit` extra times so an unavailable model is
+ * retried with a delay before the chain degrades to the next model.
+ */
+function expandAttemptsWithModelRetries(
+  attempts: UpstreamAttempt[],
+  retries: number
+): PlannedUpstreamAttempt[] {
+  const entries: PlannedUpstreamAttempt[] = [];
+  attempts.forEach((attempt, modelIndex) => {
+    const tries = retries + 1;
+    const startIndex = entries.length;
+    for (let retryIndex = 0; retryIndex < tries; retryIndex += 1) {
+      entries.push({
+        attempt,
+        isLastTryForModel: retryIndex === tries - 1,
+        modelIndex,
+        nextModelIndex: startIndex + tries,
+        retryIndex
+      });
+    }
+  });
+  return entries;
+}
+
+/** Network-independent check: only unavailable models are worth retrying. */
+function isTransientFailureStatus(statusCode: number): boolean {
+  return classifyRouteFailure(statusCode, "model-chain").failureClass !== "client";
+}
 
 function buildUpstreamAttempts(
   config: AppConfig,
